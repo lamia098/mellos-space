@@ -1,0 +1,14 @@
+<?php
+
+use App\Http\Controllers\TicketController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [TicketController::class, 'index'])->name('home');
+
+// توليد البطاقة بالذكاء الاصطناعي — محدود: 5 مرات بالدقيقة لكل جهاز (يحمي التكلفة)
+Route::post('/ticket', [TicketController::class, 'generate'])
+    ->middleware('throttle:5,1')
+    ->name('ticket.generate');
+
+Route::get('/t/{id}', [TicketController::class, 'saved'])->name('ticket.saved');
+Route::get('/ticket', [TicketController::class, 'show'])->name('ticket.show');

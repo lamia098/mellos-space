@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\GifMaker;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class TicketController extends Controller
+{
+    private const FIELDS = ['action', 'world', 'colors', 'style', 'extra'];
+
+    /** الصفحة الرئيسية: الاسم + أسئلة البرومبت */
+    public function index(Request $request)
+    {
+        $lang = $this->locale($request);
+
+        return view('ticket.index', [
+            'lang' => $lang,
+            't'    => config("ticket.text.$lang"),
+        ]);
+    }
+
+    /** POST /ticket — يولّد صورة البطاقة من البرومبت ويحفظها */
+    public function generate(Request $request)
+    {
+        $lang = $this->locale($request);
+        $t    = config("ticket.text.$lang");
+        $max  = (int) config('ticket.name_max', 32);
+
+        $name = $this->clean((string) $request->input('name', ''));
+        if ($name === '' || mb_strlen($name) > $max) {
+            return $this->fail($request, $name === '' ? $t['err_required'] : $t['err_max']);
+        }
+
+        $answers = [];
+        foreach (self::FIELDS as $f) {
+            $answers[$f] = mb_substr($this->clean((string) $request->input($f, '')), 0, 140);
+        }
+
+        $display = $this->displayPrompt($answers, $lang);
+        $id      = Str::lower(Str::random(10));
+        $disk    = Storage::disk(config('ticket.disk', 'public'));
+        $note    = null;
+
+        $path = null;
+        if (filled(config('ticket.ai.key')) && trim(implode('', $answers)) !== '') {
+            @set_time_limit(180);
+            try {
+                $sheet = $this->callOpenAI($this->apiPrompt($answers));
+            } catch (\Throwable $e) {
+                Log::warning('Ticket image generation failed', ['error' => $e->getMessage()]);
+
+                return $this->fail($request, $t['gen_error'], 502);
+            }
+            // نحوّل اللقطات الأربع لـ GIF حقيقي، ولو ما زبط نحفظ الصورة ونحرّكها بالـCSS
+            $gif  = GifMaker::fromSheet($sheet);
+            $path = $gif ? "tickets/$id.gif" : "tickets/$id-sheet.png";
+            $disk->put($path, $gif ?: $sheet, 'public');
+        } elseif (! filled(config('ticket.ai.key'))) {
+            $note = 'off';
+        }
+
+        $disk->put("tickets/$id.json", json_encode([
+            'name'    => $name,
+            'answers' => $answers,
+            'prompt'  => $display,
+            'image'   => $path,
+            'lang'    => $lang,
+            'at'      => now()->toIso8601String(),
+        ], JSON_UNESCAPED_UNICODE));
+
+        $url = route('ticket.saved', ['id' => $id]) . ($note ? '?note=off' : '');
+
+        return $request->expectsJson()
+            ? response()->json(['url' => $url])
+            : redirect($url);
+    }
+
+    /** GET /t/{id} — بطاقة محفوظة (رابط المشاركة) */
+    public function saved(Request $request, string $id)
+    {
+        abort_unless(preg_match('/^[a-z0-9]{10}$/', $id), 404);
+        $disk = Storage::disk(config('ticket.disk', 'public'));
+        abort_unless($disk->exists("tickets/$id.json"), 404);
+
+        $data = json_decode($disk->get("tickets/$id.json"), true) ?: [];
+
+        return $this->renderTicket($request, (string) ($data['name'] ?? ''), [
+            'art'      => ! empty($data['image']) ? $disk->url($data['image']) : null,
+            'artType'  => str_ends_with((string) ($data['image'] ?? ''), '.gif') ? 'gif' : 'sheet',
+            'prompt'   => $data['prompt'] ?? null,
+            'shareUrl' => route('ticket.saved', ['id' => $id]),
+            'note'     => $request->query('note') === 'off',
+        ]);
+    }
+
+    /** GET /ticket?name=... — بطاقة بدون توليد (الصورة الافتراضية) */
+    public function show(Request $request)
+    {
+        $name = $this->clean((string) $request->query('name', ''));
+        $lang = $this->locale($request);
+        $t    = config("ticket.text.$lang");
+
+        if ($name === '') {
+            return redirect()->route('home')->withErrors(['name' => $t['err_required']]);
+        }
+        if (mb_strlen($name) > (int) config('ticket.name_max', 32)) {
+            return redirect()->route('home')->withErrors(['name' => $t['err_max']])->withInput(['name' => $name]);
+        }
+
+        return $this->renderTicket($request, $name, [
+            'art' => null, 'artType' => null, 'prompt' => null, 'note' => false,
+            'shareUrl' => route('ticket.show', ['name' => $name]),
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+
+    private function renderTicket(Request $request, string $name, array $extra)
+    {
+        $lang   = $this->locale($request);
+        $seed   = crc32(mb_strtolower($name));
+        $flight = config('ticket.flight_prefix', 'RAIC') . '-' . str_pad((string) ($seed % 10000), 4, '0', STR_PAD_LEFT);
+        $number = str_pad((string) ($seed % 1000000), 6, '0', STR_PAD_LEFT);
+
+        return view('ticket.show', array_merge([
+            'lang'    => $lang,
+            't'       => config("ticket.text.$lang"),
+            'name'    => $name,
+            'flight'  => $flight,
+            'number'  => $number,
+            'catName' => config('ticket.cat_name', 'MELLO'),
+            'catSkin' => config('ticket.cat_skin', 'gray'),
+            'questions' => config("ticket.questions.$lang"),
+            'stage'     => ! empty($extra['art']) ? 'stage-world' : 'stage-print',
+        ], $extra));
+    }
+
+    /** البرومبت اللي يشوفه الطالب (بلغته) */
+    private function displayPrompt(array $a, string $lang): string
+    {
+        $ar = $lang === 'ar';
+        $parts = [$ar ? 'GIF متحرك فيه القط الرمادي MELLO و LELLO' : 'An animated GIF of MELLO the gray cat and LELLO'];
+        $labels = $ar
+            ? ['action' => 'الفكرة: ', 'world' => 'المكان: ', 'colors' => 'الألوان: ', 'style' => 'الستايل: ', 'extra' => '']
+            : ['action' => 'idea: ', 'world' => 'place: ', 'colors' => 'colors: ', 'style' => 'style: ', 'extra' => ''];
+        foreach ($labels as $k => $label) {
+            if ($a[$k] !== '') {
+                $parts[] = $label . $a[$k];
+            }
+        }
+
+        return implode(' — ', $parts) . '.';
+    }
+
+    /** البرومبت اللي يروح للذكاء الاصطناعي */
+    private function apiPrompt(array $a): string
+    {
+        $chars = config('ticket.characters', []);
+        $lines = [
+            'Create a 2x2 grid of FOUR sequential animation frames for a short looping GIF (frame order: top-left, top-right, bottom-left, bottom-right).',
+            'All four frames must show the SAME characters, SAME camera angle, SAME background and SAME art style; only the motion changes a little from frame to frame so it loops smoothly.',
+            'Each frame fills exactly one quarter of the image. No borders, no gutters, no frame numbers.',
+            'Characters (reference images attached: 1st = MELLO, 2nd = LELLO — keep both looking exactly like their references, in pixel-art style unless another style is requested):',
+            ...array_values($chars),
+            'The idea / action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'MELLO and LELLO having fun together'),
+        ];
+        if ($a['world'])  $lines[] = 'Place: ' . $a['world'];
+        if ($a['colors']) $lines[] = 'Color palette: ' . $a['colors'];
+        if ($a['style'])  $lines[] = 'Art style: ' . $a['style'];
+        if ($a['extra'])  $lines[] = 'Extra details: ' . $a['extra'];
+        $lines[] = 'Cute, wholesome and friendly. Do not include any text, letters, numbers or logos.';
+
+        return implode("\n", $lines);
+    }
+
+    private function callOpenAI(string $prompt): string
+    {
+        $cfg  = config('ticket.ai');
+        $refs = array_values(array_filter(array_map(fn ($r) => public_path($r), (array) ($cfg['references'] ?? [])), 'is_file'));
+        $base = Http::withToken($cfg['key'])->timeout((int) ($cfg['timeout'] ?? 120))->acceptJson();
+        $opts = [
+            'model'   => $cfg['model'],
+            'prompt'  => $prompt,
+            'size'    => $cfg['size'] ?? '1024x1024',
+            'quality' => $cfg['quality'] ?? 'low',
+            'n'       => 1,
+        ];
+
+        // مع صورة LELLO المرجعية → images/edits (عشان تطلع نفس شكلها)
+        if ($refs) {
+            try {
+                $req = clone $base;
+                foreach ($refs as $i => $path) {
+                    $req = $req->attach('image[]', file_get_contents($path), "ref$i.png");
+                }
+                $res = $req->post('https://api.openai.com/v1/images/edits', array_map('strval', $opts))
+                    ->throw();
+
+                if ($b64 = $res->json('data.0.b64_json')) {
+                    return base64_decode($b64);
+                }
+            } catch (\Throwable $e) {
+                Log::info('Reference edit failed, falling back to generation', ['error' => $e->getMessage()]);
+            }
+        }
+
+        $res = $base->post('https://api.openai.com/v1/images/generations', $opts)->throw();
+        $b64 = $res->json('data.0.b64_json');
+        if (! $b64) {
+            throw new \RuntimeException('No image in response');
+        }
+
+        return base64_decode($b64);
+    }
+
+    private function fail(Request $request, string $message, int $status = 422)
+    {
+        return $request->expectsJson()
+            ? response()->json(['message' => $message], $status)
+            : back()->withErrors(['name' => $message])->withInput();
+    }
+
+    private function locale(Request $request): string
+    {
+        $lang = $request->query('lang', $request->input('lang', session('lang', 'ar')));
+        $lang = in_array($lang, ['ar', 'en'], true) ? $lang : 'ar';
+        session(['lang' => $lang]);
+        app()->setLocale($lang);
+
+        return $lang;
+    }
+
+    private function clean(string $v): string
+    {
+        $v = strip_tags($v);
+        $v = preg_replace('/[\p{C}<>]+/u', ' ', $v) ?? '';
+        $v = preg_replace('/\s+/u', ' ', $v) ?? '';
+
+        return trim($v);
+    }
+}
