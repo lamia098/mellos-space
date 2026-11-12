@@ -90,11 +90,24 @@ class TicketController extends Controller
         $data = json_decode($disk->get("tickets/$id.json"), true) ?: [];
 
         return $this->renderTicket($request, (string) ($data['name'] ?? ''), [
-            'art'      => ! empty($data['image']) ? $disk->url($data['image']) : null,
+            'art'      => ! empty($data['image']) ? route('ticket.media', ['file' => basename($data['image'])]) : null,
             'artType'  => str_ends_with((string) ($data['image'] ?? ''), '.gif') ? 'gif' : 'sheet',
             'prompt'   => $data['prompt'] ?? null,
             'shareUrl' => route('ticket.saved', ['id' => $id]),
             'note'     => $request->query('note') === 'off',
+        ]);
+    }
+
+    /** GET /m/{file} — يعرض الـGIF من مكان الحفظ (يشتغل مع أو بدون Bucket) */
+    public function media(string $file)
+    {
+        abort_unless(preg_match('/^[a-z0-9]{10}(-sheet)?\.(gif|png)$/', $file), 404);
+        $disk = Storage::disk(config('ticket.disk', 'public'));
+        abort_unless($disk->exists("tickets/$file"), 404);
+
+        return response($disk->get("tickets/$file"), 200, [
+            'Content-Type'  => str_ends_with($file, '.gif') ? 'image/gif' : 'image/png',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
         ]);
     }
 
