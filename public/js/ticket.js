@@ -123,7 +123,7 @@
       e.preventDefault();
       overlay.hidden = false;
       try {
-        const res = await fetch(form.action, {
+        const res = await fetch(form.getAttribute('action'), {
           method: 'POST', body: new FormData(form),
           headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
           credentials: 'same-origin'
