@@ -36,14 +36,8 @@
                     <span class="vt-edge top" aria-hidden="true"></span>
                     <span class="vt-edge bottom" aria-hidden="true"></span>
                     <span class="vt-no pixel"># {{ $number }}</span>
-                    <div class="vt-window {{ $art ? 'has-art' : '' }}" id="ticketArt">
-                        @if($art && $artType === 'gif')
-                            <img src="{{ $art }}" alt="{{ $prompt }}" class="vt-gif">
-                        @elseif($art)
-                            <div class="vt-gif px-sheet" style="background-image:url('{{ $art }}')" role="img" aria-label="{{ $prompt }}"></div>
-                        @else
-                            <img src="{{ asset('images/mello-ufo.gif') }}" alt="MELLO" class="vt-mello">
-                        @endif
+                    <div class="vt-window" id="ticketArt">
+                        <img src="{{ asset('images/mello-ufo.gif') }}" alt="MELLO" class="vt-mello">
                     </div>
                     <div class="vt-text">
                         <div class="vt-name">
@@ -63,6 +57,23 @@
             </article>
         </div>
     </div>
+
+    {{-- الـGIF في نافذة بكسل مستقلة تحت التذكرة --}}
+    @if($art)
+        <section class="gif-win" id="gifWin">
+            <div class="gw-bar">
+                <span class="gw-title pixel">MELLO.GIF</span>
+                <span class="gw-btns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+            </div>
+            <div class="gw-body">
+                @if($artType === 'gif')
+                    <img src="{{ $art }}" alt="{{ $prompt }}" class="gw-img">
+                @else
+                    <div class="gw-img px-sheet" style="background-image:url('{{ $art }}')" role="img" aria-label="{{ $prompt }}"></div>
+                @endif
+            </div>
+        </section>
+    @endif
 
     @if($note)
         <p class="note-off">{{ $t['gen_off'] }}</p>
@@ -132,8 +143,9 @@
     </section>
 
     <div class="gen-overlay" id="genOverlay" hidden>
-        <img src="{{ asset('images/mello-ufo.gif') }}" alt="" class="gen-ufo">
-        <div class="gen-bar"><span></span></div>
+        <div class="meow-box">
+            <video class="meow-video" src="{{ asset('media/meow-loading.mp4') }}" autoplay muted loop playsinline></video>
+        </div>
         <p class="gen-msg">{{ $t['gen_wait'] }}</p>
     </div>
     @endif
