@@ -80,6 +80,40 @@ class TicketController extends Controller
             : redirect($url);
     }
 
+    /** POST /gif — يحفظ الـGIF اللي سوّاه الطالب من مقطعه */
+    public function upload(Request $request)
+    {
+        $lang = $this->locale($request);
+        $t    = config("ticket.text.$lang");
+        $name = $this->clean((string) $request->input('name', ''));
+        if ($name === '' || mb_strlen($name) > (int) config('ticket.name_max', 32)) {
+            return response()->json(['message' => $t['err_required']], 422);
+        }
+
+        $file = $request->file('gif');
+        if (! $file || ! $file->isValid() || $file->getSize() > 8 * 1024 * 1024) {
+            return response()->json(['message' => $t['clip_err_read']], 422);
+        }
+        $bytes = file_get_contents($file->getRealPath());
+        if (substr($bytes, 0, 4) !== 'GIF8') {
+            return response()->json(['message' => $t['clip_err_read']], 422);
+        }
+
+        $id   = Str::lower(Str::random(10));
+        $disk = Storage::disk(config('ticket.disk', 'public'));
+        $disk->put("tickets/$id.gif", $bytes, 'public');
+        $disk->put("tickets/$id.json", json_encode([
+            'name'   => $name,
+            'prompt' => $name . ' — Mello.GIF',
+            'image'  => "tickets/$id.gif",
+            'lang'   => $lang,
+            'source' => 'clip',
+            'at'     => now()->toIso8601String(),
+        ], JSON_UNESCAPED_UNICODE));
+
+        return response()->json(['url' => route('ticket.saved', ['id' => $id])]);
+    }
+
     /** GET /t/{id} — بطاقة محفوظة (رابط المشاركة) */
     public function saved(Request $request, string $id)
     {
@@ -146,7 +180,7 @@ class TicketController extends Controller
             'name'    => $name,
             'flight'  => $flight,
             'number'  => $number,
-            'catName' => config('ticket.cat_name', 'MELLO'),
+            'catName' => config('ticket.cat_name', 'Mello'),
             'catSkin' => config('ticket.cat_skin', 'gray'),
             'questions' => config("ticket.questions.$lang"),
             'stage'     => ! empty($extra['art']) ? 'stage-world' : 'stage-print',
@@ -157,7 +191,7 @@ class TicketController extends Controller
     private function displayPrompt(array $a, string $lang): string
     {
         $ar = $lang === 'ar';
-        $parts = [$ar ? 'GIF متحرك فيه القط الرمادي MELLO و LELLO' : 'An animated GIF of MELLO the gray cat and LELLO'];
+        $parts = [$ar ? 'GIF متحرك فيه القط الرمادي Mello و Lelo' : 'An animated GIF of Mello the gray cat and Lelo'];
         $labels = $ar
             ? ['action' => 'الفكرة: ', 'world' => 'المكان: ', 'colors' => 'الألوان: ', 'style' => 'الستايل: ', 'extra' => '']
             : ['action' => 'idea: ', 'world' => 'place: ', 'colors' => 'colors: ', 'style' => 'style: ', 'extra' => ''];
@@ -178,9 +212,9 @@ class TicketController extends Controller
             'Create a 2x2 grid of FOUR sequential animation frames for a short looping GIF (frame order: top-left, top-right, bottom-left, bottom-right).',
             'All four frames must show the SAME characters, SAME camera angle, SAME background and SAME art style; only the motion changes a little from frame to frame so it loops smoothly.',
             'Each frame fills exactly one quarter of the image. No borders, no gutters, no frame numbers.',
-            'Characters (reference images attached: 1st = MELLO, 2nd = LELLO — keep both looking exactly like their references, in pixel-art style unless another style is requested):',
+            'Characters (reference images attached: 1st = Mello, 2nd = Lelo — keep both looking exactly like their references, in pixel-art style unless another style is requested):',
             ...array_values($chars),
-            'The idea / action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'MELLO and LELLO having fun together'),
+            'The idea / action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'Mello and Lelo having fun together'),
         ];
         if ($a['world'])  $lines[] = 'Place: ' . $a['world'];
         if ($a['colors']) $lines[] = 'Color palette: ' . $a['colors'];
@@ -204,7 +238,7 @@ class TicketController extends Controller
             'n'       => 1,
         ];
 
-        // مع صورة LELLO المرجعية → images/edits (عشان تطلع نفس شكلها)
+        // مع صورة Lelo المرجعية → images/edits (عشان تطلع نفس شكلها)
         if ($refs) {
             try {
                 $req = clone $base;

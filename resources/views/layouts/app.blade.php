@@ -13,8 +13,8 @@
     <meta name="theme-color" content="#120d26">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;600;700;800&family=Tajawal:wght@400;500;700&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=5">
+    <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Tajawal:wght@400;500;700&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=9">
 </head>
 <body class="{{ $stage ?? 'stage-store' }}">
     {{-- عالم ميلو (يظهر بعد طباعة التذكرة) --}}
@@ -30,7 +30,7 @@
     <div class="night" aria-hidden="true"></div>
 
     <header class="top">
-        <span class="top-brand pixel">MELLO'S SPACE</span>
+        <span class="top-brand pixel">Mello's Space</span>
         <a class="chip" href="?{{ http_build_query(array_merge(request()->query(), ['lang' => $lang === 'ar' ? 'en' : 'ar'])) }}">{{ $t['lang_switch'] }}</a>
     </header>
 
@@ -43,7 +43,7 @@
             <span>{{ $t['made_by'] }} <strong>{{ config('ticket.credit') }}</strong></span>
             <span class="dot">✦</span>
         @endif
-        <span class="pixel">FROM IMAGINATION TO MELLO'S SPACE</span>
+        <span class="pixel">FROM IMAGINATION TO Mello's Space</span>
     </footer>
 
     <script src="{{ asset('js/ticket.js') }}?v=2" defer></script>

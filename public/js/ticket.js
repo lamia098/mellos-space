@@ -95,7 +95,7 @@
       if (meterLbl && levels[lvl]) meterLbl.textContent = levels[lvl];
     }
     form.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => {
-      document.getElementById(b.dataset.for).value = b.textContent.trim();
+      document.getElementById(b.dataset.for).value = (b.dataset.value || b.textContent).trim();
       b.parentElement.querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('on', x === b));
       buildPrompt();
       if (cur < steps.length - 1) setTimeout(() => go(cur + 1), 380);
@@ -103,7 +103,7 @@
     form.addEventListener('input', e => {
       err.textContent = '';
       const q = e.target.closest('.q');
-      if (q) q.querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('on', x.textContent.trim() === e.target.value.trim()));
+      if (q) q.querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('on', (x.dataset.value || x.textContent).trim() === e.target.value.trim()));
       buildPrompt();
     });
     form.addEventListener('keydown', e => {

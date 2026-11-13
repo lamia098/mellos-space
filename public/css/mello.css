@@ -519,3 +519,129 @@ body,.px-input,.mbtn-input,.dlg-text,.pl-text,.vt-name strong,.headline,.sub,
 .gw-img{width:min(420px,100%);aspect-ratio:1;object-fit:cover;display:block;box-shadow:0 0 0 4px #4b1d6e,6px 6px 0 4px #c9a6f0;image-rendering:auto}
 .meow-box{width:min(420px,88vw);background:#f8d9e0;padding:10px;clip-path:var(--step);box-shadow:inset 0 0 0 4px #1b1238,inset 0 0 0 8px var(--pink)}
 .meow-video{display:block;width:100%;height:auto}
+
+/* خيارات فيها حركة */
+.chip-btn.has-media{flex-direction:column;gap:6px;padding:10px 8px;min-height:150px}
+.chip-media{width:96px;height:96px;object-fit:contain;background:#fff;clip-path:var(--step);box-shadow:inset 0 0 0 3px #1b1238}
+
+/* ===================== v9 — Mello & Lelo: تذكرة باستيل + قائمة كريستال ===================== */
+/* ---- التذكرة ---- */
+.ticket-glow{max-width:880px;filter:drop-shadow(7px 9px 0 rgba(80,60,120,.35))}
+.tk{--o:#c58ab6;direction:ltr;position:relative;width:100%;aspect-ratio:2.55/1;min-height:250px;background:var(--o);
+  -webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 97%,#000) 0 0/51% 30px repeat-y,radial-gradient(circle 10px at 100% 50%,#0000 97%,#000) 100% 0/51% 30px repeat-y;
+          mask:radial-gradient(circle 10px at 0 50%,#0000 97%,#000) 0 0/51% 30px repeat-y,radial-gradient(circle 10px at 100% 50%,#0000 97%,#000) 100% 0/51% 30px repeat-y}
+.tk-in{position:absolute;inset:4px;display:grid;grid-template-columns:1fr 16px 31%;
+  background:repeating-conic-gradient(from 0deg at 34% 50%,rgba(255,255,255,.30) 0 5deg,transparent 5deg 13deg),
+             linear-gradient(100deg,#f5b4d9 0%,#dcc5f1 36%,#bdd9f3 68%,#cdeee0 100%);
+  -webkit-mask:radial-gradient(circle 14px at -4px 50%,#0000 97%,#000) 0 -4px/51% 30px repeat-y,radial-gradient(circle 14px at calc(100% + 4px) 50%,#0000 97%,#000) 100% -4px/51% 30px repeat-y;
+          mask:radial-gradient(circle 14px at -4px 50%,#0000 97%,#000) 0 -4px/51% 30px repeat-y,radial-gradient(circle 14px at calc(100% + 4px) 50%,#0000 97%,#000) 100% -4px/51% 30px repeat-y}
+.tk-main{display:flex;padding:clamp(12px,2.4vw,24px) 6px clamp(12px,2.4vw,24px) clamp(20px,3.4vw,36px)}
+.tk-window{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;
+  border:3px solid #fff6c4;box-shadow:0 0 0 2px #e7c98f,inset 0 0 30px rgba(0,0,0,.35);
+  background:radial-gradient(circle at 72% 22%,rgba(255,214,250,.55),transparent 28%),radial-gradient(circle at 20% 80%,rgba(120,90,255,.45),transparent 40%),
+             linear-gradient(160deg,#241656,#4a2a8c 52%,#1b1140)}
+.tk-mello{width:min(46%,230px);image-rendering:pixelated;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,190,240,.45))}
+.tk-fly{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:clamp(10px,1.4vw,15px);letter-spacing:.14em;color:#ffd1ec;text-shadow:2px 2px 0 #1b1140}
+.tk-spark{position:absolute;width:14px;height:14px;background:#ffe27a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twk 2.4s ease-in-out infinite}
+.tk-spark.s1{top:14%;left:10%}.tk-spark.s2{top:26%;right:14%;width:20px;height:20px;animation-delay:-.8s}
+.tk-spark.s3{bottom:24%;left:22%;width:10px;height:10px;animation-delay:-1.4s}.tk-spark.s4{bottom:18%;right:26%;animation-delay:-2s}
+@keyframes twk{50%{transform:scale(.5) rotate(45deg);opacity:.6}}
+.tk-perf{background:linear-gradient(var(--o) 55%,transparent 0) center/2px 13px repeat-y}
+.tk-stub{display:flex;padding:clamp(12px,2.4vw,24px) clamp(20px,3.2vw,34px) clamp(12px,2.4vw,24px) 6px}
+.tk-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;border-radius:8px;padding:10px 8px 8px;
+  border:3px solid #fff6c4;box-shadow:0 0 0 2px #cfa3cd;
+  background:linear-gradient(#fff 0 58%,transparent 58%),repeating-linear-gradient(90deg,#fff 0 7px,#d4dcf8 7px 14px)}
+.tk-title{position:relative;padding-top:8px;font:900 clamp(18px,3.1vw,38px)/1 "Kufam",sans-serif;letter-spacing:.03em;color:#b4c5f4;
+  -webkit-text-stroke:1.5px #7179b9;text-shadow:2px 2px 0 #e6ebff}
+.tk-title::before{content:"";position:absolute;top:0;left:12%;right:12%;height:2px;background:#c58ab6}
+.tk-info{display:flex;align-items:stretch;gap:8px}
+.tk-date{display:flex;flex-direction:column;padding-right:8px;border-right:2px solid #c58ab6}
+.tk-date b{font:800 clamp(20px,3.3vw,42px)/.95 "Kufam",sans-serif;color:#93aaee}
+.tk-meta{display:flex;flex-direction:column;justify-content:center;font:700 clamp(9px,1.25vw,14px)/1.3 "Kufam",sans-serif;color:#9cb0ea}
+.tk-meta small{font-size:1em;font-weight:600}
+.tk-meta hr{border:0;height:2px;background:#c58ab6;margin:3px 0;width:100%}
+.tk-lucky{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px}
+.tk-lucky strong{font:700 clamp(17px,2.7vw,32px)/1.1 "Dancing Script","Kufam",cursive;color:#8aa2ea;unicode-bidi:plaintext;text-align:center;
+  max-width:78%;overflow-wrap:anywhere;text-shadow:1px 1px 0 #fff}
+.tk-star{flex:none;width:clamp(26px,3.6vw,44px);aspect-ratio:1;background:radial-gradient(#f5c94c 1.2px,transparent 1.6px) 0 0/5px 5px,#ffd97a;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:twk 3s ease-in-out infinite}
+.tk-flight{font-size:10px;letter-spacing:.12em;color:#c58ab6}
+@media (max-width:620px){
+  .tk{aspect-ratio:auto;min-height:230px}
+  .tk-in{grid-template-columns:1fr 12px 42%}
+  .tk-main{padding-left:20px}
+  .tk-mello{width:70%}
+}
+
+/* ---- خلفية الأسئلة (فيديو الغابة) ---- */
+.menu{isolation:isolate;overflow:hidden;padding-top:44px;
+  box-shadow:inset 0 0 0 4px #1c1727,inset 0 0 0 7px #6d6488;clip-path:var(--step)}
+.menu-bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.menu::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(12,6,28,.15),rgba(12,6,28,.55))}
+.menu-moon,.mt{display:none}
+
+/* ---- قالب الأزرار: لوح زجاج بكسل + قطة + كريستال ---- */
+.lello .mbtn,.lello .speech,.lello .prompt-live{clip-path:none;border:0;color:#f7a8d8;font-family:var(--f-px);letter-spacing:.06em;
+  background:linear-gradient(128deg,transparent 0 16%,rgba(255,255,255,.09) 16% 26%,transparent 26% 31%,rgba(255,255,255,.06) 31% 35%,transparent 35%),
+             linear-gradient(#4a4362,#3a3450);
+  box-shadow:inset 0 0 0 3px #1c1727,inset 0 0 0 5px #77709a,inset 0 -5px 0 5px #2e2944,4px 4px 0 rgba(0,0,0,.35);image-rendering:auto}
+.lello .mbtn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.lello .mbtn.on{color:#fff;background-color:#5a3f6e;box-shadow:inset 0 0 0 3px #1c1727,inset 0 0 0 5px #f08ac8,inset 0 -5px 0 5px #6a2f62,0 0 14px rgba(240,138,200,.55)}
+.lello .mbtn-title{position:relative;overflow:visible;margin-top:34px;padding:16px 50px;font-size:clamp(16px,2.4vw,22px);color:#f9b6de;text-shadow:2px 2px 0 #1c1727}
+.lello .mbtn-title:hover{transform:none;filter:none}
+.peek{position:absolute;top:-30px;left:50%;width:60px;transform:translateX(-50%);image-rendering:pixelated;pointer-events:none}
+.cry{position:absolute;bottom:-6px;width:56px;height:36px;background:url("../images/crystals.png") 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
+.cry.l{left:-14px}
+.cry.r{right:-14px;transform:scaleX(-1)}
+.cry::after{content:"✦";position:absolute;top:-16px;left:4px;font-size:12px;color:#ffd6f0;animation:twk 2s ease-in-out infinite}
+.lello .mgrid{row-gap:30px;margin-top:22px}
+.lello .chip-btn{position:relative;overflow:visible;padding-top:14px}
+.lello .chip-btn::before{content:"";position:absolute;top:-20px;left:50%;width:40px;height:26px;transform:translateX(-50%);
+  background:url("../images/cat-peek.png") 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
+.lello .chip-btn::after{content:"";position:absolute;bottom:-4px;right:-8px;width:32px;height:21px;background:url("../images/crystals.png") 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
+.lello .chip-media{background:#fff}
+.lello .mbtn-input{color:#fff;font-family:var(--f-body);letter-spacing:0;background:rgba(28,23,39,.85);box-shadow:inset 0 0 0 3px #1c1727,inset 0 0 0 5px #77709a}
+.lello .mbtn-input:focus{box-shadow:inset 0 0 0 3px #1c1727,inset 0 0 0 5px #f08ac8}
+.lello .speech{color:#fde7f4;font-family:var(--f-body);letter-spacing:0}
+.lello .speech-name{background:#f08ac8;color:#1c1727;border-color:#1c1727}
+.lello .lello-img{padding:5px;background:#f08ac8;box-shadow:0 0 0 3px #1c1727}
+.lello .prompt-live{color:#fde7f4;letter-spacing:0;background:rgba(28,23,39,.85)}
+.lello .pl-text{font-family:var(--f-body)}
+
+/* ---- شاشة التحميل: بدون الخلفية الوردية + القطة ---- */
+.gen-overlay{background:rgba(10,6,24,.92)}
+.meow-box{width:min(420px,88vw);background:none;padding:0;clip-path:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.meow-cat{width:min(170px,40vw);image-rendering:pixelated}
+.meow-video{width:100%;height:auto}
+.lello .mbtn{font-family:"Pixelify Sans","Kufam",sans-serif;letter-spacing:0}
+.lello .mbtn-input{font-family:var(--f-body)}
+.menu{padding-top:30px}
+@media (max-width:620px){.tk-fly{font-size:9px;letter-spacing:.04em}}
+/* إزالة الخلفية الوردية/البيضاء من فيديوهات التحميل */
+.meow-cat,.meow-video{filter:grayscale(1) invert(1) contrast(1.8);mix-blend-mode:screen}
+.meow-cat{width:min(150px,36vw)}
+.gen-overlay{background:#0a0618}
+
+/* ===================== v10 — مقطع من الاستديو ← GIF ===================== */
+.sr-only{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.clip{display:grid;gap:16px}
+.lello .clip-pick{cursor:pointer;min-height:64px;font-size:clamp(15px,2.2vw,19px);color:#fff;
+  box-shadow:inset 0 0 0 3px #1c1727,inset 0 0 0 5px #f08ac8,inset 0 -5px 0 5px #6a2f62,4px 4px 0 rgba(0,0,0,.35)}
+.clip.ready .clip-pick{min-height:46px;font-size:14px;color:#f7a8d8;box-shadow:inset 0 0 0 3px #1c1727,inset 0 0 0 5px #77709a,4px 4px 0 rgba(0,0,0,.35)}
+.lello .clip-pick:focus-within{outline:3px solid #ffd6f0;outline-offset:3px}
+.clip-stage{display:grid;gap:14px}
+.clip-stage[hidden]{display:none}
+.clip-screen{justify-self:center;width:min(100%,420px);padding:6px;background:#1c1727;box-shadow:0 0 0 3px #77709a,0 0 0 6px #1c1727,6px 6px 0 6px rgba(0,0,0,.35)}
+.clip-screen video{display:block;width:100%;max-height:300px;object-fit:contain;background:#000}
+.lello .clip-row{flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px}
+.clip-row b{color:#fff}
+.clip-row input[type=range]{width:100%;accent-color:#f08ac8;direction:ltr}
+.clip-row2{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.clip-lbl{color:#f7a8d8;font-family:"Pixelify Sans","Kufam",sans-serif}
+.lello .clip-row2 .chip-btn{min-height:42px;min-width:64px;padding:6px 12px}
+.lello .clip-row2 .chip-btn::before,.lello .clip-row2 .chip-btn::after{display:none}
+.ribbon:disabled{opacity:.45;cursor:default;transform:none}
+.gif-dl{display:inline-block;margin-top:14px}
+.js .clip .ribbon{display:block}
+.gw-img{aspect-ratio:auto;height:auto;max-height:70vh;object-fit:contain}
+.gif-dl{width:auto!important;padding:10px 22px}

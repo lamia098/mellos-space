@@ -10,6 +10,7 @@ Route::post('/ticket', [TicketController::class, 'generate'])
     ->middleware('throttle:5,1')
     ->name('ticket.generate');
 
+Route::post('/gif', [TicketController::class, 'upload'])->middleware('throttle:10,1')->name('ticket.upload');
 Route::get('/m/{file}', [TicketController::class, 'media'])->name('ticket.media');
 Route::get('/t/{id}', [TicketController::class, 'saved'])->name('ticket.saved');
 Route::get('/ticket', [TicketController::class, 'show'])->name('ticket.show');
