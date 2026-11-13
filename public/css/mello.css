@@ -645,3 +645,40 @@ body,.px-input,.mbtn-input,.dlg-text,.pl-text,.vt-name strong,.headline,.sub,
 .js .clip .ribbon{display:block}
 .gw-img{aspect-ratio:auto;height:auto;max-height:70vh;object-fit:contain}
 .gif-dl{width:auto!important;padding:10px 22px}
+
+/* ===================== v11 — آلة تذاكر قديمة + Mello الجديد ===================== */
+.printer{position:relative;z-index:4;width:min(940px,100%);margin-top:56px;padding:0 4px;display:flex;flex-direction:column;align-items:center}
+.pr-mello{position:absolute;z-index:2;top:-74px;right:12%;width:clamp(64px,9vw,92px);image-rendering:pixelated;
+  filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35));animation:bob 3s ease-in-out infinite}
+.pr-body{position:relative;width:100%;height:clamp(110px,15vw,150px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(120,80,60,.06) 18px 20px),linear-gradient(#f6e7cc,#e9d2ad);
+  clip-path:var(--step);box-shadow:inset 0 0 0 4px #3a2a4a,inset 0 0 0 8px #d98aa8,inset 0 0 0 10px #3a2a4a,inset 0 -18px 0 10px #d7bb92}
+.pr-bolt{position:absolute;width:8px;height:8px;background:#e2b85c;box-shadow:inset -2px -2px 0 #9b7430}
+.pr-bolt.b1{top:18px;left:18px}.pr-bolt.b2{top:18px;right:18px}.pr-bolt.b3{bottom:26px;left:18px}.pr-bolt.b4{bottom:26px;right:18px}
+.pr-sign{padding:3px 16px;background:#3a2a4a;color:#ffd6ea;font-size:clamp(12px,1.8vw,18px);letter-spacing:.2em;box-shadow:0 0 0 3px #d98aa8;
+  animation:signBlink 1.2s steps(2) infinite}
+@keyframes signBlink{50%{color:#fff3a8}}
+.pr-panel{display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
+.pr-lights{display:flex;gap:6px}
+.pr-lights i{width:12px;height:12px;background:#7b5d8c;box-shadow:inset -2px -2px 0 rgba(0,0,0,.3)}
+body.stage-print .pr-lights i{animation:lamp .6s steps(1) infinite}
+.pr-lights i:nth-child(1){background:#ff7aa8}.pr-lights i:nth-child(2){animation-delay:.2s!important;background:#ffd36e}.pr-lights i:nth-child(3){animation-delay:.4s!important;background:#8fe3c0}
+@keyframes lamp{50%{filter:brightness(.45)}}
+.pr-screen{min-width:min(320px,44vw);padding:6px 12px;background:#1f1830;box-shadow:inset 0 0 0 3px #3a2a4a,inset 0 0 0 5px #6d6488;overflow:hidden;text-align:center}
+.pr-screen span{display:inline-block;color:#8fe3c0;font-size:clamp(11px,1.5vw,15px);white-space:nowrap;text-shadow:0 0 6px rgba(143,227,192,.7)}
+body.stage-world .pr-screen span{color:#ffd6ea;text-shadow:0 0 6px rgba(255,180,220,.7)}
+.pr-dial{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#3a2a4a 0 3px,#e2b85c 3.5px 9px,#3a2a4a 9.5px 11px,#f6e7cc 11.5px);
+  position:relative}
+.pr-dial::after{content:"";position:absolute;left:50%;top:3px;width:2px;height:10px;background:#3a2a4a;transform-origin:50% 100%;animation:dial 1s steps(8) infinite}
+@keyframes dial{to{transform:rotate(360deg)}}
+.pr-crank{position:absolute;right:-6px;top:38%;width:22px;height:10px;background:#3a2a4a;transform-origin:0 50%;animation:crank 1.4s steps(4) infinite}
+.pr-crank::after{content:"";position:absolute;right:-6px;top:-10px;width:10px;height:18px;background:#d98aa8;box-shadow:0 0 0 2px #3a2a4a}
+body:not(.stage-print) .pr-crank,body:not(.stage-print) .pr-dial::after{animation:none}
+@keyframes crank{to{transform:rotate(360deg)}}
+body.stage-print .pr-body{animation:prShake .18s steps(2) 1.5s 15}
+@keyframes prShake{50%{transform:translate(1px,-1px)}}
+.pr-slot{width:calc(100% - 40px);max-width:900px;height:14px;margin-top:-6px;background:#1f1830;box-shadow:0 0 0 3px #3a2a4a,inset 0 4px 0 #000}
+.printer + .print-out{margin-top:-8px}
+.ufo-printer{display:none}
+@media (max-width:620px){.pr-mello{right:6%;top:-60px}.pr-screen{min-width:0;max-width:52vw}.pr-crank{display:none}}
+.tk-mello{width:auto;height:78%;max-height:200px;max-width:60%}

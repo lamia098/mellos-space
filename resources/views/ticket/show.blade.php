@@ -13,11 +13,20 @@
         <div class="store-scene store-mini">@include('ticket._store')</div>
     @endif
 
-    {{-- Mello بصحنه الطائر يطبع التذكرة --}}
-    <div class="ufo-printer" aria-hidden="true">
-        <img src="{{ asset('images/mello-ufo.gif') }}" alt="" class="ufo-img">
-        <span class="ufo-beam"></span>
-        <span class="ufo-label pixel">{{ $t['printing'] }}</span>
+    {{-- آلة التذاكر القديمة — Mello جالس فوقها --}}
+    <div class="printer" aria-hidden="true">
+        <img src="{{ asset('images/mello.png') }}" alt="" class="pr-mello">
+        <div class="pr-body">
+            <i class="pr-bolt b1"></i><i class="pr-bolt b2"></i><i class="pr-bolt b3"></i><i class="pr-bolt b4"></i>
+            <span class="pr-sign pixel">✦ TICKET ✦</span>
+            <div class="pr-panel">
+                <span class="pr-lights"><i></i><i></i><i></i></span>
+                <div class="pr-screen"><span class="pixel">{{ $t['printing'] }}</span></div>
+                <span class="pr-dial"></span>
+            </div>
+            <i class="pr-crank"></i>
+        </div>
+        <div class="pr-slot"></div>
     </div>
 
     {{-- التذكرة --}}
@@ -28,7 +37,7 @@
                     <div class="tk-main">
                         <div class="tk-window" id="ticketArt">
                             <i class="tk-spark s1"></i><i class="tk-spark s2"></i><i class="tk-spark s3"></i><i class="tk-spark s4"></i>
-                            <img src="{{ asset('images/mello-ufo.gif') }}" alt="Mello" class="tk-mello">
+                            <img src="{{ asset('images/mello.png') }}" alt="Mello" class="tk-mello">
                             <span class="tk-fly pixel">FLY TO SPACE · Mello</span>
                         </div>
                     </div>
@@ -85,7 +94,7 @@
             <video class="menu-bg" src="{{ asset('media/lelo-bg.mp4') }}" autoplay muted loop playsinline aria-hidden="true"></video>
 
             <div class="menu-head">
-                <img src="{{ asset('images/lello.jpg') }}" alt="Lelo" class="lello-img">
+                <img src="{{ asset('images/lello.jpg') }}?v=2" alt="Lelo" class="lello-img">
                 <div class="speech">
                     <span class="speech-name pixel">Lelo</span>
                     <p class="dlg-text" id="lelloText" data-full="{{ str_replace(':name', $name, $t['lello_hi']) }}">{{ str_replace(':name', $name, $t['lello_hi']) }}</p>
