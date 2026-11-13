@@ -102,7 +102,7 @@
         if (match || [...form.querySelectorAll('[data-when]')].some(x => x.dataset.when === b.dataset.value)) g.hidden = !match;
       });
       if (cur < steps.length - 1) setTimeout(() => go(cur + 1), 380);
-      else setTimeout(send, 450);
+      else setTimeout(send, 150);
     }));
     form.addEventListener('submit', e => { e.preventDefault(); send(); });
   });

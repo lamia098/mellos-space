@@ -58,12 +58,10 @@ return [
             'ar' => [
                 'action' => ['q' => 'وش الفكرة؟ وش يصير بين Mello و Lelo؟', 'chips' => ['Mello و Lelo يرقصون', 'Mello و Lelo يطيرون بين النجوم']],
                 'world'  => ['q' => 'وين يصير المشهد؟', 'chips' => ['غرفة نوم مريحة', 'على سطح القمر']],
-                'style'  => ['q' => 'وش الستايل الفني؟', 'chips' => ['بكسل آرت', 'رسم كرتوني']],
             ],
             'en' => [
                 'action' => ['q' => 'What happens between Mello and Lelo?', 'chips' => ['Mello and Lelo dancing', 'Mello and Lelo flying among the stars']],
                 'world'  => ['q' => 'Where does it happen?', 'chips' => ['A cozy bedroom', 'On the moon']],
-                'style'  => ['q' => 'Which art style?', 'chips' => ['Pixel art', 'Cartoon']],
             ],
         ],
         'loki' => [

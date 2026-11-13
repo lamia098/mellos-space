@@ -255,14 +255,14 @@ class TicketController extends Controller
                 $lines[] = 'There are NO cars or vehicles anywhere in the image. Only one football.';
             }
             $lines[] = 'Keep the characters the same size and style in all frames. Sporty, energetic colors with blues and turquoise.';
-            $lines[] = 'Art style: cute pixel art, clean outlines';
+            $lines[] = 'Art style: authentic retro 16-bit PIXEL ART like a classic game sprite — crisp square pixels, clean dark outlines, limited vibrant palette, no blur, no anti-aliasing, no painterly or 3D look.';
         } else {
             $lines[] = 'Keep EVERYTHING identical between frames — same characters, same size, same position, same camera, same background and lighting.';
             $lines[] = 'Only the small motion of the action changes from frame to frame (like a smooth 4-step animation), so the frames blend into a smooth loop.';
             $lines[] = 'The action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'Mello and Lelo waving happily together');
             if ($a['world'])  $lines[] = 'Place / background: ' . $a['world'];
             if ($a['colors']) $lines[] = 'Color palette: ' . $a['colors'];
-            $lines[] = 'Art style: ' . ($a['style'] !== '' ? $a['style'] : 'cute pixel art, clean outlines');
+            $lines[] = 'Art style: authentic retro 16-bit PIXEL ART like a classic game sprite — crisp square pixels, clean dark outlines, limited vibrant palette, no blur, no anti-aliasing, no painterly or 3D look.';
             if ($a['extra'])  $lines[] = 'Extra details: ' . $a['extra'];
         }
         $lines[] = 'Cute, wholesome and friendly. No text, letters, numbers, watermarks or logos.';

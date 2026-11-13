@@ -54,6 +54,6 @@
         </span>
     </footer>
 
-    <script src="{{ asset('js/ticket.js') }}?v=5" defer></script>
+    <script src="{{ asset('js/ticket.js') }}?v=6" defer></script>
 </body>
 </html>
