@@ -4,6 +4,9 @@
 
 @section('content')
 <section class="ticket-page">
+    @if(! $art)
+        <video class="world-bg" src="{{ asset('media/lelo-bg.mp4') }}" autoplay muted loop playsinline aria-hidden="true"></video>
+    @endif
 
     {{-- واجهة المحل (تختفي بعد الطباعة ويتغير العالم) --}}
     @if(! $art)
@@ -89,10 +92,9 @@
     @if(! $art)
     <section class="lello wait" id="lello">
         <div class="menu">
-            <video class="menu-bg" src="{{ asset('media/lelo-bg.mp4') }}" autoplay muted loop playsinline aria-hidden="true"></video>
 
             <div class="menu-head">
-                <img src="{{ asset('images/lello.jpg') }}?v=2" alt="Lelo" class="lello-img">
+                <img src="{{ asset('images/lello.jpg') }}?v=3" alt="Lelo" class="lello-img">
                 <div class="speech">
                     <span class="speech-name pixel">Lelo</span>
                     <p class="dlg-text" id="lelloText" data-full="{{ str_replace(':name', $name, $t['lello_hi']) }}">{{ str_replace(':name', $name, $t['lello_hi']) }}</p>
@@ -132,8 +134,8 @@
 
     <div class="gen-overlay" id="genOverlay" hidden>
         <div class="meow-box">
-            <video class="meow-cat" src="{{ asset('media/cat-roll.mp4') }}" autoplay muted loop playsinline></video>
-            <video class="meow-video" src="{{ asset('media/meow-loading.mp4') }}" autoplay muted loop playsinline></video>
+            <img class="meow-cat" src="{{ asset('media/cat-roll.webp') }}" alt="">
+            <img class="meow-video" src="{{ asset('media/meow-loading.webp') }}" alt="Meow Loading…">
         </div>
         <p class="gen-msg">{{ $t['gen_wait'] }}</p>
     </div>

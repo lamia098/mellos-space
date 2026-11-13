@@ -47,6 +47,10 @@
             <span class="dot">✦</span>
         @endif
         <span class="pixel">FROM IMAGINATION TO Mello's Space</span>
+        <span class="foot-links">
+            <a href="mailto:lamia16160@gmail.com">✉ lamia16160@gmail.com</a>
+            <a href="https://github.com/lamia098" target="_blank" rel="noopener">GitHub · lamia098</a>
+        </span>
     </footer>
 
     <script src="{{ asset('js/ticket.js') }}?v=2" defer></script>

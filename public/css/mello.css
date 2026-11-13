@@ -700,3 +700,25 @@ body.stage-print .pr-body{animation:prShake .18s steps(2) 1.5s 15}
 .tk-lucky strong{color:#ffd6ea;text-shadow:2px 2px 0 #1c1727}
 .tk-flight{color:#f08ac8}
 .ticket-glow{filter:drop-shadow(7px 9px 0 rgba(0,0,0,.45))}
+
+/* ===================== v13 — شاشة التحميل شفافة بخلفية فضاء ===================== */
+.gen-overlay{background:
+  radial-gradient(2px 2px at 12% 18%,#ffd6ea 98%,transparent),radial-gradient(2px 2px at 82% 24%,#b9a6ff 98%,transparent),
+  radial-gradient(3px 3px at 26% 78%,#f08ac8 98%,transparent),radial-gradient(2px 2px at 70% 84%,#ffd6ea 98%,transparent),
+  radial-gradient(2px 2px at 92% 60%,#b9a6ff 98%,transparent),radial-gradient(3px 3px at 6% 52%,#f08ac8 98%,transparent),
+  radial-gradient(ellipse at 50% 45%,rgba(107,63,160,.55),rgba(42,20,80,.75) 45%,rgba(14,9,30,.92) 80%);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.meow-cat,.meow-video{filter:none;mix-blend-mode:normal;background:none;image-rendering:pixelated}
+.meow-video{image-rendering:auto;filter:drop-shadow(0 0 10px rgba(240,138,200,.55))}
+.meow-cat{width:min(140px,34vw);filter:drop-shadow(0 0 8px rgba(185,166,255,.6))}
+.gen-msg{color:#ffd6ea;text-shadow:2px 2px 0 #1c1727}
+
+/* ===================== v14 — خلفية الغابة على الشاشة كاملة ===================== */
+.world-bg{position:fixed;inset:0;z-index:-1;width:100vw;height:100vh;object-fit:cover;image-rendering:pixelated;
+  opacity:0;transition:opacity 1.4s ease;pointer-events:none;filter:brightness(.72)}
+body.stage-world .world-bg{opacity:1}
+.menu{background:none;box-shadow:none;clip-path:none;overflow:visible;isolation:auto}
+.menu::before,.menu-bg{display:none}
+.foot-links{flex-basis:100%;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;direction:ltr}
+.foot-links a{color:#d9ccff;text-decoration:none;font-family:"Pixelify Sans",monospace;font-size:13px;padding:3px 10px;box-shadow:inset 0 0 0 2px #6d6488}
+.foot-links a:hover{color:#fff;box-shadow:inset 0 0 0 2px #f08ac8}
