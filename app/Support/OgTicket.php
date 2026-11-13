@@ -7,7 +7,7 @@ namespace App\Support;
  */
 class OgTicket
 {
-    public static function png(): string
+    public static function png(?string $name = null): string
     {
         $W = 1200; $H = 630;
         $im = imagecreatetruecolor($W, $H);
@@ -40,15 +40,20 @@ class OgTicket
 
         // نافذة الفضاء + Mello
         [$wx0, $wy0, $wx1, $wy1] = [125, 160, 770, 470];
-        self::gradient($im, $wx0, $wy0, $wx1, $wy1, [[36, 22, 86], [74, 42, 140], [27, 17, 64]], true);
+        imagefilledrectangle($im, $wx0, $wy0, $wx1, $wy1, $c('#0c000b'));
         for ($k = 0; $k < 4; $k++) imagerectangle($im, $wx0 - $k, $wy0 - $k, $wx1 + $k, $wy1 + $k, $c($k < 2 ? '#fff6c4' : '#e7c98f'));
-        foreach ([[170, 200], [700, 230], [240, 400], [640, 410], [580, 185]] as [$sx, $sy]) self::spark($im, $sx, $sy, $c('#ffe27a'));
-        $mello = @imagecreatefrompng(public_path('images/mello.png'));
-        if ($mello) {
-            $mw = imagesx($mello) * 4; $mh = imagesy($mello) * 4;
-            imagecopyresized($im, $mello, (int) (($wx0 + $wx1 - $mw) / 2), $wy0 + 22, 0, 0, $mw, $mh, imagesx($mello), imagesy($mello));
+        mt_srand(11);
+        for ($i = 0; $i < 80; $i++) {
+            $sx = mt_rand($wx0 + 8, $wx1 - 10); $sy = mt_rand($wy0 + 8, $wy1 - 10);
+            $col = $c(mt_rand(0, 2) ? '#e45cc8' : '#ff9be3');
+            if (mt_rand(0, 6) === 0) { imagefilledrectangle($im, $sx - 1, $sy - 5, $sx + 1, $sy + 5, $col); imagefilledrectangle($im, $sx - 5, $sy - 1, $sx + 5, $sy + 1, $col); }
+            else imagefilledrectangle($im, $sx, $sy, $sx + 2, $sy + 2, $col);
         }
-        self::text($im, 'FLY TO SPACE - MELLO', (int) (($wx0 + $wx1) / 2), $wy1 - 34, 2, $c('#ffd1ec'), true);
+        $ufo = @imagecreatefromgif(public_path('images/mello-ufo.gif'));
+        if ($ufo) {
+            $uw = 270; $uh = (int) round(imagesy($ufo) * $uw / imagesx($ufo));
+            imagecopyresized($im, $ufo, (int) (($wx0 + $wx1 - $uw) / 2), (int) (($wy0 + $wy1 - $uh) / 2), 0, 0, $uw, $uh, imagesx($ufo), imagesy($ufo));
+        }
 
         // خط التخريم
         for ($y = $y0 + 14; $y < $y1 - 14; $y += 16) imagefilledrectangle($im, 800, $y, 802, $y + 8, $c('#f08ac8'));
@@ -66,8 +71,15 @@ class OgTicket
         $cx = (int) (($sx0 + $sx1) / 2);
         self::text($im, 'TICKET', $cx, $sy0 + 86, 4, $c('#f7a8d8'), true, $c('#1c1727'));
         self::text($im, 'MELLO\'S SPACE', $cx, $sy0 + 158, 2, $c('#b9a6ff'), true);
-        self::text($im, 'LAMIA', $cx, $sy0 + 222, 3, $c('#ffd6ea'), true, $c('#1c1727'));
-        self::text($im, 'ALRASHEDI', $cx, $sy0 + 270, 3, $c('#ffd6ea'), true, $c('#1c1727'));
+        [$l1, $l2] = self::nameLines($name);
+        $sc = max(strlen($l1), strlen($l2)) <= 9 ? 3 : 2;
+        $gap = $sc === 3 ? 48 : 36;
+        if ($l2 === '') {
+            self::text($im, $l1, $cx, $sy0 + 240, $sc, $c('#ffd6ea'), true, $c('#1c1727'));
+        } else {
+            self::text($im, $l1, $cx, $sy0 + 222, $sc, $c('#ffd6ea'), true, $c('#1c1727'));
+            self::text($im, $l2, $cx, $sy0 + 222 + $gap, $sc, $c('#ffd6ea'), true, $c('#1c1727'));
+        }
 
         ob_start();
         imagepng($im, null, 9);
@@ -75,6 +87,22 @@ class OgTicket
         imagedestroy($im);
 
         return $png;
+    }
+
+    /** اسم المسافر على سطرين (الخط المدمج يدعم الحروف اللاتينية فقط) */
+    private static function nameLines(?string $name): array
+    {
+        $name = trim((string) $name);
+        if ($name === '') return ['LAMIA', 'ALRASHEDI'];
+        if (! preg_match('/^[A-Za-z0-9 .\'-]+$/', $name)) return ['SPACE', 'TRAVELER'];
+        $name = strtoupper(preg_replace('/\s+/', ' ', $name));
+        if (strlen($name) <= 9) return [$name, ''];
+        $words = explode(' ', $name); $l1 = ''; $l2 = '';
+        foreach ($words as $w) {
+            if ($l2 === '' && strlen(trim($l1 . ' ' . $w)) <= 15) $l1 = trim($l1 . ' ' . $w);
+            else $l2 = trim($l2 . ' ' . $w);
+        }
+        return [substr($l1, 0, 15), substr($l2, 0, 15)];
     }
 
     /** تدرّج أفقي (أو عمودي) بين عدة ألوان */
