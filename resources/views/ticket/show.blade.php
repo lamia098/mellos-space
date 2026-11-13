@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $name . ' — ' . $t['title'])
-@section('og_image', route('og.ticket', ['name' => $name, 'v' => 3]))
+@section('og_image', route('og.ticket', ['name' => $name, 'v' => 4]))
 
 @section('content')
 <section class="ticket-page">

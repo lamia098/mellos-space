@@ -13,73 +13,81 @@ class OgTicket
         $im = imagecreatetruecolor($W, $H);
         imagealphablending($im, true);
         $c = fn ($hex) => imagecolorallocate($im, hexdec(substr($hex, 1, 2)), hexdec(substr($hex, 3, 2)), hexdec(substr($hex, 5, 2)));
+        $bg = '#0f1733';
 
-        // خلفية الفضاء + نجوم بكسل
-        imagefilledrectangle($im, 0, 0, $W, $H, $c('#120d26'));
+        // خلفية الموقع (أزرق ليلي) + نجوم
+        self::gradient($im, 0, 0, $W, $H, [[15, 23, 51], [20, 16, 48], [13, 31, 46]], true);
         mt_srand(7);
-        for ($i = 0; $i < 90; $i++) {
-            $s = mt_rand(0, 3) ? 3 : 6;
+        for ($i = 0; $i < 70; $i++) {
+            $s = mt_rand(0, 3) ? 2 : 4;
             $x = mt_rand(0, $W); $y = mt_rand(0, $H);
-            imagefilledrectangle($im, $x, $y, $x + $s, $y + $s, $c(mt_rand(0, 2) ? '#6d6488' : '#f08ac8'));
+            imagefilledrectangle($im, $x, $y, $x + $s, $y + $s, $c(['#6d7fb8', '#3fe0d0', '#f08ac8'][mt_rand(0, 2)]));
         }
 
-        // جسم التذكرة
-        [$x0, $y0, $x1, $y1] = [80, 125, 1120, 505];
-        self::gradient($im, $x0, $y0, $x1, $y1, [[42, 20, 80], [107, 63, 160], [196, 90, 158]]);
-        for ($k = 0; $k < 4; $k++) imagerectangle($im, $x0 + $k, $y0 + $k, $x1 - $k, $y1 - $k, $c('#f08ac8'));
-        // الحواف المتموجة
-        for ($y = $y0 + 20; $y < $y1 - 10; $y += 32) {
-            foreach ([$x0, $x1] as $ex) {
-                imagefilledellipse($im, $ex, $y, 26, 26, $c('#120d26'));
-                imagesetthickness($im, 4);
-                imagearc($im, $ex, $y, 30, 30, 0, 360, $c('#f08ac8'));
-                imagesetthickness($im, 1);
-                imagefilledellipse($im, $ex, $y, 26, 26, $c('#120d26'));
-            }
+        // جسم التذكرة (أزرق مثل الموقع) + لمعة تركوازية
+        [$x0, $y0, $x1, $y1] = [40, 100, 1160, 530];
+        imagefilledrectangle($im, $x0, $y0, $x1, $y1, $c('#8fb4ff'));
+        for ($i = 0; $i < 260; $i++) {
+            $a = (int) round(127 - 127 * 0.18 * (1 - $i / 260));
+            imageline($im, $x0, $y0 + $i, $x0 + $i, $y0, imagecolorallocatealpha($im, 63, 224, 208, $a));
+        }
+        // الحواف المقصوصة (نص دوائر)
+        for ($y = $y0 + 17; $y < $y1; $y += 34) {
+            imagefilledellipse($im, $x0, $y, 26, 26, $c($bg));
+            imagefilledellipse($im, $x1, $y, 26, 26, $c($bg));
         }
 
-        // نافذة الفضاء + Mello
-        [$wx0, $wy0, $wx1, $wy1] = [125, 160, 770, 470];
-        imagefilledrectangle($im, $wx0, $wy0, $wx1, $wy1, $c('#0c000b'));
-        for ($k = 0; $k < 4; $k++) imagerectangle($im, $wx0 - $k, $wy0 - $k, $wx1 + $k, $wy1 + $k, $c($k < 2 ? '#fff6c4' : '#e7c98f'));
+        // نافذة الفضاء (إطار ذهبي) + Mello
+        [$wx0, $wy0, $wx1, $wy1] = [$x0 + 48, $y0 + 32, 806, $y1 - 32];
+        self::roundRect($im, $wx0 - 5, $wy0 - 5, $wx1 + 5, $wy1 + 5, 16, $c('#e7c98f'));
+        self::roundRect($im, $wx0 - 3, $wy0 - 3, $wx1 + 3, $wy1 + 3, 14, $c('#fff6c4'));
+        self::roundRect($im, $wx0, $wy0, $wx1, $wy1, 12, $c('#0c000b'));
         mt_srand(11);
-        for ($i = 0; $i < 80; $i++) {
-            $sx = mt_rand($wx0 + 8, $wx1 - 10); $sy = mt_rand($wy0 + 8, $wy1 - 10);
-            $col = $c(mt_rand(0, 2) ? '#e45cc8' : '#ff9be3');
-            if (mt_rand(0, 6) === 0) { imagefilledrectangle($im, $sx - 1, $sy - 5, $sx + 1, $sy + 5, $col); imagefilledrectangle($im, $sx - 5, $sy - 1, $sx + 5, $sy + 1, $col); }
+        for ($i = 0; $i < 90; $i++) {
+            $sx = mt_rand($wx0 + 10, $wx1 - 12); $sy = mt_rand($wy0 + 10, $wy1 - 12);
+            $col = $c(mt_rand(0, 2) ? '#5a2a5e' : '#e45cc8');
+            if (mt_rand(0, 9) === 0) { imagefilledrectangle($im, $sx - 1, $sy - 5, $sx + 1, $sy + 5, $col); imagefilledrectangle($im, $sx - 5, $sy - 1, $sx + 5, $sy + 1, $col); }
             else imagefilledrectangle($im, $sx, $sy, $sx + 2, $sy + 2, $col);
         }
         $ufo = @imagecreatefromgif(public_path('images/mello-ufo.gif'));
         if ($ufo) {
-            $uw = 270; $uh = (int) round(imagesy($ufo) * $uw / imagesx($ufo));
-            imagecopyresized($im, $ufo, (int) (($wx0 + $wx1 - $uw) / 2), (int) (($wy0 + $wy1 - $uh) / 2), 0, 0, $uw, $uh, imagesx($ufo), imagesy($ufo));
+            $uw = 300; $uh = (int) round(imagesy($ufo) * $uw / imagesx($ufo));
+            imagecopyresized($im, $ufo, (int) (($wx0 + $wx1 - $uw) / 2), (int) (($wy0 + $wy1 - $uh) / 2) - 10, 0, 0, $uw, $uh, imagesx($ufo), imagesy($ufo));
         }
 
         // خط التخريم
-        for ($y = $y0 + 14; $y < $y1 - 14; $y += 16) imagefilledrectangle($im, 800, $y, 802, $y + 8, $c('#f08ac8'));
+        for ($y = $y0 + 20; $y < $y1 - 20; $y += 18) imagefilledrectangle($im, 822, $y, 824, $y + 9, $c('#5f7fd0'));
 
         // كعب التذكرة
-        [$sx0, $sy0, $sx1, $sy1] = [822, 160, 1092, 470];
+        [$sx0, $sy0, $sx1, $sy1] = [842, $y0 + 32, 1118, $y1 - 32];
+        imagefilledrectangle($im, $sx0 - 5, $sy0 - 5, $sx1 + 5, $sy1 + 5, $c('#1c1727'));
         imagefilledrectangle($im, $sx0, $sy0, $sx1, $sy1, $c('#2b2440'));
-        for ($x = $sx0 + 6; $x < $sx1; $x += 14) imagefilledrectangle($im, $x, $sy0 + 210, $x + 6, $sy1 - 4, $c('#3a3256'));
+        $split = (int) ($sy0 + ($sy1 - $sy0) * 0.62);
+        for ($x = $sx0 + 12; $x < $sx1; $x += 24) imagefilledrectangle($im, $x, $split, $x + 11, $sy1, $c('#3a3256'));
         for ($k = 0; $k < 3; $k++) imagerectangle($im, $sx0 + $k, $sy0 + $k, $sx1 - $k, $sy1 - $k, $c('#b9a6ff'));
+        $cx = (int) (($sx0 + $sx1) / 2);
+
         $logo = @imagecreatefrompng(public_path('images/logo.png'));
         if ($logo) {
-            $lw = 220; $lh = (int) round(imagesy($logo) * $lw / imagesx($logo));
-            imagecopyresampled($im, $logo, $sx0 + 25, $sy0 + 14, 0, 0, $lw, $lh, imagesx($logo), imagesy($logo));
+            $lw = 236; $lh = (int) round(imagesy($logo) * $lw / imagesx($logo));
+            imagecopyresampled($im, $logo, $cx - (int) ($lw / 2), $sy0 + 12, 0, 0, $lw, $lh, imagesx($logo), imagesy($logo));
         }
-        $cx = (int) (($sx0 + $sx1) / 2);
-        self::text($im, 'TICKET', $cx, $sy0 + 86, 4, $c('#f7a8d8'), true, $c('#1c1727'));
-        self::text($im, 'MELLO\'S SPACE', $cx, $sy0 + 158, 2, $c('#b9a6ff'), true);
-        [$l1, $l2] = self::nameLines($name);
-        $sc = max(strlen($l1), strlen($l2)) <= 9 ? 3 : 2;
-        $gap = $sc === 3 ? 48 : 36;
-        if ($l2 === '') {
-            self::text($im, $l1, $cx, $sy0 + 240, $sc, $c('#ffd6ea'), true, $c('#1c1727'));
-        } else {
-            self::text($im, $l1, $cx, $sy0 + 222, $sc, $c('#ffd6ea'), true, $c('#1c1727'));
-            self::text($im, $l2, $cx, $sy0 + 222 + $gap, $sc, $c('#ffd6ea'), true, $c('#1c1727'));
-        }
+        self::text($im, 'TICKET', $cx, $sy0 + 84, 4, $c('#f7a8d8'), true, $c('#1c1727'));
+
+        // التاريخ + الوقت + الرقم (مثل الموقع)
+        $now = new \DateTime('now', new \DateTimeZone('Asia/Riyadh'));
+        $num = str_pad((string) (crc32(mb_strtolower(trim((string) $name))) % 1000000), 6, '0', STR_PAD_LEFT);
+        $dx = $cx - 116;
+        self::text($im, $now->format('d'), $dx, $sy0 + 150, 4, $c('#b9a6ff'));
+        self::text($im, $now->format('m'), $dx, $sy0 + 150 + 62, 4, $c('#b9a6ff'));
+        imagefilledrectangle($im, $dx + 78, $sy0 + 150, $dx + 81, $sy0 + 268, $c('#f08ac8'));
+        self::text($im, 'time', $dx + 92, $sy0 + 158, 2, $c('#d9ccff'));
+        self::text($im, $now->format('h:i A'), $dx + 92, $sy0 + 190, 2, $c('#d9ccff'));
+        imagefilledrectangle($im, $dx + 92, $sy0 + 226, $dx + 232, $sy0 + 228, $c('#f08ac8'));
+        self::text($im, '#' . $num, $dx + 92, $sy0 + 238, 2, $c('#d9ccff'));
+
+        // الاسم + النجمة
+        self::nameWithStar($im, $name, $cx, (int) (($split + $sy1) / 2) + 6, $c);
 
         ob_start();
         imagepng($im, null, 9);
@@ -87,6 +95,56 @@ class OgTicket
         imagedestroy($im);
 
         return $png;
+    }
+
+    /** الاسم بخط ثمانية (يدعم العربي) وجنبه نجمة ذهبية */
+    private static function nameWithStar($im, ?string $name, int $cx, int $cy, callable $c): void
+    {
+        $name = trim(preg_replace('/\s+/u', ' ', (string) $name));
+        if ($name === '') $name = 'Lamia Alrashedi';
+        $name = mb_substr($name, 0, 22);
+        $font = public_path('fonts/thmanyah-og.otf');
+        $star = 40; $gap = 12; $maxW = 250 - $star - $gap;
+
+        if (function_exists('imagettfbbox') && is_file($font)) {
+            $txt = ArabicShaper::visual($name);
+            $size = 30;
+            do {
+                $bb = imagettfbbox($size, 0, $font, $txt);
+                $tw = $bb[2] - $bb[0];
+            } while ($tw > $maxW && --$size > 14);
+            $total = $tw + $gap + $star;
+            $tx = (int) ($cx - $total / 2);
+            $ty = (int) ($cy + ($size * 0.36));
+            imagettftext($im, $size, 0, $tx + 2, $ty + 2, $c('#1c1727'), $font, $txt);
+            imagettftext($im, $size, 0, $tx, $ty, $c('#ffd6ea'), $font, $txt);
+            self::star($im, $tx + $tw + $gap + (int) ($star / 2), $cy, $star, $c);
+        } else {
+            [$l1] = self::nameLines($name);
+            self::text($im, $l1, $cx, $cy - 16, 2, $c('#ffd6ea'), true, $c('#1c1727'));
+        }
+    }
+
+    /** نجمة ذهبية خماسية */
+    private static function star($im, int $x, int $y, int $d, callable $c): void
+    {
+        $pts = []; $r1 = $d / 2; $r2 = $r1 * 0.45;
+        for ($i = 0; $i < 10; $i++) {
+            $r = $i % 2 ? $r2 : $r1; $a = -M_PI / 2 + $i * M_PI / 5;
+            $pts[] = (int) round($x + $r * cos($a)); $pts[] = (int) round($y + $r * sin($a));
+        }
+        imagefilledpolygon($im, $pts, $c('#ffd97a'));
+        imagepolygon($im, $pts, $c('#e8b84a'));
+    }
+
+    /** مستطيل بزوايا دائرية */
+    private static function roundRect($im, int $x0, int $y0, int $x1, int $y1, int $r, int $col): void
+    {
+        imagefilledrectangle($im, $x0 + $r, $y0, $x1 - $r, $y1, $col);
+        imagefilledrectangle($im, $x0, $y0 + $r, $x1, $y1 - $r, $col);
+        foreach ([[$x0 + $r, $y0 + $r], [$x1 - $r, $y0 + $r], [$x0 + $r, $y1 - $r], [$x1 - $r, $y1 - $r]] as [$x, $y]) {
+            imagefilledellipse($im, $x, $y, 2 * $r, 2 * $r, $col);
+        }
     }
 
     /** اسم المسافر على سطرين (الخط المدمج يدعم الحروف اللاتينية فقط) */
