@@ -161,7 +161,7 @@ class TicketController extends Controller
 
         return $this->renderTicket($request, $name, [
             'art' => null, 'artType' => null, 'prompt' => null, 'note' => false,
-            'shareUrl' => route('ticket.show', ['name' => $name]),
+            'shareUrl' => route('ticket.show', ['name' => $name, 'v' => 3]),
         ]);
     }
 
@@ -209,18 +209,20 @@ class TicketController extends Controller
     {
         $chars = config('ticket.characters', []);
         $lines = [
-            'Create a 2x2 grid of FOUR sequential animation frames for a short looping GIF (frame order: top-left, top-right, bottom-left, bottom-right).',
-            'All four frames must show the SAME characters, SAME camera angle, SAME background and SAME art style; only the motion changes a little from frame to frame so it loops smoothly.',
-            'Each frame fills exactly one quarter of the image. No borders, no gutters, no frame numbers.',
-            'Characters (reference images attached: 1st = Mello, 2nd = Lelo — keep both looking exactly like their references, in pixel-art style unless another style is requested):',
+            'Make a sprite sheet: a 2x2 grid of FOUR keyframes of ONE short, looping animation (order: top-left, top-right, bottom-left, bottom-right).',
+            'The four quadrants are exactly equal squares with no borders, gutters, labels or numbers between them.',
+            'Keep EVERYTHING identical between frames — same characters, same size, same position, same camera, same background and lighting.',
+            'Only the small motion of the action changes from frame to frame (like a smooth 4-step animation), so the frames blend into a smooth loop.',
+            'Characters (reference images attached: 1st = Mello, 2nd = Lelo). Keep both looking exactly like their references:',
             ...array_values($chars),
-            'The idea / action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'Mello and Lelo having fun together'),
+            'Both characters are fully visible, centered, and not cropped by the frame edges.',
+            'The action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'Mello and Lelo waving happily together'),
         ];
-        if ($a['world'])  $lines[] = 'Place: ' . $a['world'];
+        if ($a['world'])  $lines[] = 'Place / background: ' . $a['world'];
         if ($a['colors']) $lines[] = 'Color palette: ' . $a['colors'];
-        if ($a['style'])  $lines[] = 'Art style: ' . $a['style'];
+        $lines[] = 'Art style: ' . ($a['style'] !== '' ? $a['style'] : 'cute pixel art, clean outlines');
         if ($a['extra'])  $lines[] = 'Extra details: ' . $a['extra'];
-        $lines[] = 'Cute, wholesome and friendly. Do not include any text, letters, numbers or logos.';
+        $lines[] = 'Cute, wholesome and friendly. No text, letters, numbers, watermarks or logos.';
 
         return implode("\n", $lines);
     }
@@ -243,7 +245,8 @@ class TicketController extends Controller
             try {
                 $req = clone $base;
                 foreach ($refs as $i => $path) {
-                    $req = $req->attach('image[]', file_get_contents($path), "ref$i.png");
+                    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'jpg' ? 'jpeg' : strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                    $req = $req->attach('image[]', file_get_contents($path), "ref$i.$ext", ['Content-Type' => "image/$ext"]);
                 }
                 $res = $req->post('https://api.openai.com/v1/images/edits', array_map('strval', $opts))
                     ->throw();
