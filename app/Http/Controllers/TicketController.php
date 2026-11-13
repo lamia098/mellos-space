@@ -234,7 +234,9 @@ class TicketController extends Controller
             $race  = preg_match('/سباق|يتسابق|سيار|rac|car/iu', $a['game']) === 1;
             $place = $a['place'] !== '' ? $a['place'] : ($race ? 'on the street' : 'in the stadium');
             $map   = ['في الملعب' => 'in a football stadium', 'في الفضاء' => 'in outer space among planets and stars', 'في الشارع' => 'on a city street at night with lights', 'على القمر' => 'on the surface of the moon with Earth in the sky',
-                      'In the stadium' => 'in a football stadium', 'In space' => 'in outer space among planets and stars', 'On the street' => 'on a city street at night with lights', 'On the moon' => 'on the surface of the moon with Earth in the sky'];
+                      'In the stadium' => 'in a football stadium', 'In space' => 'in outer space among planets and stars', 'On the street' => 'on a city street at night with lights', 'On the moon' => 'on the surface of the moon with Earth in the sky',
+                      'سباق سيارات بالشارع' => 'on a city street at night with lights', 'سباق سيارات على القمر' => 'on the surface of the moon with Earth in the sky',
+                      'Car race on the street' => 'on a city street at night with lights', 'Car race on the moon' => 'on the surface of the moon with Earth in the sky'];
             $place = $map[$place] ?? $place;
             $lines[] = 'Keep the camera, background and lighting IDENTICAL in all frames; only the characters and the ' . ($race ? 'cars' : 'ball') . ' move a little each frame.';
             if ($race) {

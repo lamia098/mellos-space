@@ -68,14 +68,14 @@ return [
         ],
         'loki' => [
             'ar' => [
-                'game'  => ['q' => 'وش يسوون Loki و Mello؟', 'chips' => ['يلعبون كورة', 'يتسابقون بالسيارات']],
-                'place' => ['q' => ['يلعبون كورة' => 'وين يلعبون كورة؟', 'يتسابقون بالسيارات' => 'وين يصير السباق؟'],
-                            'chips' => ['يلعبون كورة' => ['في الملعب', 'في الفضاء'], 'يتسابقون بالسيارات' => ['في الشارع', 'على القمر']]],
+                'game'  => ['q' => 'وش يسوون Loki و Mello؟', 'chips' => ['سباق سيارات', 'يلعبون كورة']],
+                'place' => ['q' => ['سباق سيارات' => 'وين سباق السيارات؟', 'يلعبون كورة' => 'وين يلعبون كورة؟'],
+                            'chips' => ['سباق سيارات' => ['سباق سيارات بالشارع', 'سباق سيارات على القمر'], 'يلعبون كورة' => ['في الملعب', 'في الفضاء']]],
             ],
             'en' => [
-                'game'  => ['q' => 'What are Loki & Mello doing?', 'chips' => ['Playing football', 'Racing cars']],
-                'place' => ['q' => ['Playing football' => 'Where do they play football?', 'Racing cars' => 'Where is the race?'],
-                            'chips' => ['Playing football' => ['In the stadium', 'In space'], 'Racing cars' => ['On the street', 'On the moon']]],
+                'game'  => ['q' => 'What are Loki & Mello doing?', 'chips' => ['Car race', 'Playing football']],
+                'place' => ['q' => ['Car race' => 'Where is the car race?', 'Playing football' => 'Where do they play football?'],
+                            'chips' => ['Car race' => ['Car race on the street', 'Car race on the moon'], 'Playing football' => ['In the stadium', 'In space']]],
             ],
         ],
     ],
