@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class TicketController extends Controller
 {
-    private const FIELDS = ['action', 'world', 'colors', 'style', 'extra'];
+    private const FIELDS = ['action', 'world', 'colors', 'style', 'extra', 'ball', 'race'];
 
     /** الصفحة الرئيسية: الاسم + أسئلة البرومبت */
     public function index(Request $request)
@@ -41,7 +41,9 @@ class TicketController extends Controller
             $answers[$f] = mb_substr($this->clean((string) $request->input($f, '')), 0, 140);
         }
 
-        $display = $this->displayPrompt($answers, $lang);
+        $crew = $request->input('crew') === 'loki' ? 'loki' : 'lelo';
+
+        $display = $this->displayPrompt($answers, $lang, $crew);
         $id      = Str::lower(Str::random(10));
         $disk    = Storage::disk(config('ticket.disk', 'public'));
         $note    = null;
@@ -50,7 +52,7 @@ class TicketController extends Controller
         if (filled(config('ticket.ai.key')) && trim(implode('', $answers)) !== '') {
             @set_time_limit(180);
             try {
-                $sheet = $this->callOpenAI($this->apiPrompt($answers));
+                $sheet = $this->callOpenAI($this->apiPrompt($answers, $crew), $crew);
             } catch (\Throwable $e) {
                 Log::warning('Ticket image generation failed', ['error' => $e->getMessage()]);
 
@@ -67,6 +69,7 @@ class TicketController extends Controller
         $disk->put("tickets/$id.json", json_encode([
             'name'    => $name,
             'answers' => $answers,
+            'crew'    => $crew,
             'prompt'  => $display,
             'image'   => $path,
             'lang'    => $lang,
@@ -182,22 +185,20 @@ class TicketController extends Controller
             'number'  => $number,
             'catName' => config('ticket.cat_name', 'Mello'),
             'catSkin' => config('ticket.cat_skin', 'gray'),
-            'questions' => config("ticket.questions.$lang"),
+            'crewQuestions' => collect(config('ticket.questions'))->map(fn ($q) => $q[$lang])->all(),
             'stage'     => ! empty($extra['art']) ? 'stage-world' : 'stage-print',
         ], $extra));
     }
 
     /** البرومبت اللي يشوفه الطالب (بلغته) */
-    private function displayPrompt(array $a, string $lang): string
+    private function displayPrompt(array $a, string $lang, string $crew = 'lelo'): string
     {
         $ar = $lang === 'ar';
-        $parts = [$ar ? 'GIF متحرك فيه القط الرمادي Mello و Lelo' : 'An animated GIF of Mello the gray cat and Lelo'];
-        $labels = $ar
-            ? ['action' => 'الفكرة: ', 'world' => 'المكان: ', 'colors' => 'الألوان: ', 'style' => 'الستايل: ', 'extra' => '']
-            : ['action' => 'idea: ', 'world' => 'place: ', 'colors' => 'colors: ', 'style' => 'style: ', 'extra' => ''];
-        foreach ($labels as $k => $label) {
-            if ($a[$k] !== '') {
-                $parts[] = $label . $a[$k];
+        $who = $crew === 'loki' ? 'Loki' : 'Lelo';
+        $parts = [$ar ? "GIF متحرك فيه Mello و $who" : "An animated GIF of Mello and $who"];
+        foreach (['action', 'world', 'ball', 'race', 'colors', 'style', 'extra'] as $k) {
+            if (($a[$k] ?? '') !== '') {
+                $parts[] = $a[$k];
             }
         }
 
@@ -205,32 +206,44 @@ class TicketController extends Controller
     }
 
     /** البرومبت اللي يروح للذكاء الاصطناعي */
-    private function apiPrompt(array $a): string
+    private function apiPrompt(array $a, string $crew = 'lelo'): string
     {
-        $chars = config('ticket.characters', []);
+        $all   = config('ticket.characters', []);
+        $names = config("ticket.crews.$crew.chars", ['Mello', 'Lelo']);
+        $chars = array_map(fn ($n) => $all[$n] ?? $n, $names);
         $lines = [
             'Make a sprite sheet: a 2x2 grid of FOUR keyframes of ONE short, looping animation (order: top-left, top-right, bottom-left, bottom-right).',
             'The four quadrants are exactly equal squares with no borders, gutters, labels or numbers between them.',
-            'Keep EVERYTHING identical between frames — same characters, same size, same position, same camera, same background and lighting.',
-            'Only the small motion of the action changes from frame to frame (like a smooth 4-step animation), so the frames blend into a smooth loop.',
-            'Characters (reference images attached: 1st = Mello, 2nd = Lelo). Keep both looking exactly like their references:',
-            ...array_values($chars),
+            "Characters (reference images attached: 1st = {$names[0]}, 2nd = {$names[1]}). Keep both looking exactly like their references:",
+            ...$chars,
             'Both characters are fully visible, centered, and not cropped by the frame edges.',
-            'The action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'Mello and Lelo waving happily together'),
         ];
-        if ($a['world'])  $lines[] = 'Place / background: ' . $a['world'];
-        if ($a['colors']) $lines[] = 'Color palette: ' . $a['colors'];
-        $lines[] = 'Art style: ' . ($a['style'] !== '' ? $a['style'] : 'cute pixel art, clean outlines');
-        if ($a['extra'])  $lines[] = 'Extra details: ' . $a['extra'];
+
+        if ($crew === 'loki') {
+            $ball = $a['ball'] !== '' ? $a['ball'] : 'football in a stadium';
+            $race = $a['race'] !== '' ? $a['race'] : 'car race on a street';
+            $lines[] = 'Top-left and top-right frames: Loki and Mello playing ' . $ball . ' (kicking the ball, small motion between the two frames, same background in both).';
+            $lines[] = 'Bottom-left and bottom-right frames: Loki and Mello in a fun ' . $race . ', each driving a small cool race car side by side (small motion between the two frames, same background in both).';
+            $lines[] = 'Keep the characters the same size and style in all four frames. Sporty, energetic colors with blues and turquoise.';
+            $lines[] = 'Art style: cute pixel art, clean outlines';
+        } else {
+            $lines[] = 'Keep EVERYTHING identical between frames — same characters, same size, same position, same camera, same background and lighting.';
+            $lines[] = 'Only the small motion of the action changes from frame to frame (like a smooth 4-step animation), so the frames blend into a smooth loop.';
+            $lines[] = 'The action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'Mello and Lelo waving happily together');
+            if ($a['world'])  $lines[] = 'Place / background: ' . $a['world'];
+            if ($a['colors']) $lines[] = 'Color palette: ' . $a['colors'];
+            $lines[] = 'Art style: ' . ($a['style'] !== '' ? $a['style'] : 'cute pixel art, clean outlines');
+            if ($a['extra'])  $lines[] = 'Extra details: ' . $a['extra'];
+        }
         $lines[] = 'Cute, wholesome and friendly. No text, letters, numbers, watermarks or logos.';
 
         return implode("\n", $lines);
     }
 
-    private function callOpenAI(string $prompt): string
+    private function callOpenAI(string $prompt, string $crew = 'lelo'): string
     {
         $cfg  = config('ticket.ai');
-        $refs = array_values(array_filter(array_map(fn ($r) => public_path($r), (array) ($cfg['references'] ?? [])), 'is_file'));
+        $refs = array_values(array_filter(array_map(fn ($r) => public_path($r), (array) config("ticket.crews.$crew.refs", $cfg['references'] ?? [])), 'is_file'));
         $base = Http::withToken($cfg['key'])->timeout((int) ($cfg['timeout'] ?? 120))->acceptJson();
         $opts = [
             'model'   => $cfg['model'],

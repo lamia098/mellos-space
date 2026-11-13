@@ -32,7 +32,7 @@
     lello.classList.remove('wait');
     lello.classList.add('in');
     const txt = document.getElementById('lelloText');
-    if (txt) {
+    if (txt && !window.PXTEXT) {
       const full = txt.dataset.full; let i = 0;
       txt.textContent = '';
       const tick = setInterval(() => { txt.textContent = full.slice(0, ++i); if (i >= full.length) clearInterval(tick); }, 26);
@@ -54,73 +54,26 @@
     body.classList.add('static');
   }
 
-  /* ---------- 3) قائمة LELLO: خطوات + برومبت مباشر ---------- */
-  const form = document.getElementById('gifForm');
-  if (form) {
+  /* ---------- 3) أسئلة الطاقم: سؤال سؤال، وبعد آخر جواب يبدأ التوليد تلقائياً ---------- */
+  const overlay = document.getElementById('genOverlay');
+  document.querySelectorAll('form.builder').forEach(form => {
     const steps = [...form.querySelectorAll('.step')];
-    const dots = [...document.querySelectorAll('#stepDots i')];
-    const back = document.getElementById('stepBack');
-    const next = document.getElementById('stepNext');
-    const err = document.getElementById('nameErr');
-    const live = document.getElementById('promptLive');
-    const meterLbl = document.getElementById('meterLbl');
-    const levels = JSON.parse(form.dataset.strength || '[]');
-    let cur = 0;
-
+    const dots = [...form.querySelectorAll('.mdots i')];
+    const err = form.querySelector('.err');
+    let cur = 0, busy = false;
     function go(i) {
       cur = Math.max(0, Math.min(steps.length - 1, i));
       steps.forEach((s, k) => s.classList.toggle('on', k === cur));
       dots.forEach((d, k) => d.classList.toggle('on', k <= cur));
-      back.disabled = cur === 0;
-      form.classList.toggle('last', cur === steps.length - 1);
+      if (window.PXTEXT) setTimeout(() => PXTEXT.run(form), 30);
     }
-    back.addEventListener('click', () => go(cur - 1));
-    next.addEventListener('click', () => go(cur + 1));
+    form.reset = () => { busy = false; form.querySelectorAll('.chip-btn.on').forEach(x => x.classList.remove('on')); go(0); };
+    form.querySelector('.mode-back')?.addEventListener('click', () => form.reset());
     go(0);
 
-    const val = n => (form.querySelector(`[name=${n}]`)?.value || '').replace(/\s+/g, ' ').trim();
-    function buildPrompt() {
-      const a = { action: val('action'), world: val('world'), colors: val('colors'), style: val('style'), extra: val('extra') };
-      const labels = ar
-        ? { action: 'الفكرة: ', world: 'المكان: ', colors: 'الألوان: ', style: 'الستايل: ', extra: '' }
-        : { action: 'idea: ', world: 'place: ', colors: 'colors: ', style: 'style: ', extra: '' };
-      const parts = [live.dataset.base];
-      for (const k in labels) if (a[k]) parts.push(labels[k] + a[k]);
-      live.textContent = parts.join(' — ') + '.';
-      let score = ['action', 'world', 'colors', 'style'].filter(k => a[k]).length;
-      if (a.extra.length > 12) score += 1.5;
-      if ((a.action + a.world).length > 40) score += 1;
-      const lvl = score >= 5.5 ? 3 : score >= 3.5 ? 2 : score >= 1.5 ? 1 : 0;
-      form.dataset.level = lvl;
-      if (meterLbl && levels[lvl]) meterLbl.textContent = levels[lvl];
-    }
-    form.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => {
-      document.getElementById(b.dataset.for).value = (b.dataset.value || b.textContent).trim();
-      b.parentElement.querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('on', x === b));
-      buildPrompt();
-      if (cur < steps.length - 1) setTimeout(() => go(cur + 1), 380);
-    }));
-    form.addEventListener('input', e => {
-      err.textContent = '';
-      const q = e.target.closest('.q');
-      if (q) q.querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('on', (x.dataset.value || x.textContent).trim() === e.target.value.trim()));
-      buildPrompt();
-    });
-    form.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && cur < steps.length - 1) { e.preventDefault(); go(cur + 1); }
-    });
-    buildPrompt();
-
-    const overlay = document.getElementById('genOverlay');
-    function showError(msg) {
-      overlay.hidden = true;
-      err.textContent = msg;
-      form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
-    }
-    form.addEventListener('submit', async e => {
-      if (form.dataset.static) return;             // المعاينة تتعامل معه بنفسها
-      if (!window.fetch) return;
-      e.preventDefault();
+    async function send() {
+      if (busy) return; busy = true;
+      if (!window.fetch) { form.submit(); return; }
       overlay.hidden = false;
       try {
         const res = await fetch(form.getAttribute('action'), {
@@ -130,12 +83,24 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.url) { location.href = data.url; return; }
-        showError(res.status === 429 ? form.dataset.tooMany : (data.message || form.dataset.genError));
-      } catch {
-        showError(form.dataset.genError);
-      }
-    });
-  }
+        fail(res.status === 429 ? form.dataset.tooMany : (data.message || form.dataset.genError));
+      } catch { fail(form.dataset.genError); }
+    }
+    function fail(msg) {
+      overlay.hidden = true; busy = false;
+      err.textContent = msg;
+      form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+    }
+    form.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => {
+      if (busy) return;
+      form.querySelector(`input[name="${b.dataset.key}"]`).value = b.dataset.value;
+      b.parentElement.querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('on', x === b));
+      err.textContent = '';
+      if (cur < steps.length - 1) setTimeout(() => go(cur + 1), 380);
+      else setTimeout(send, 450);
+    }));
+    form.addEventListener('submit', e => { e.preventDefault(); send(); });
+  });
 
   /* ---------- 4) نسخ الرابط ---------- */
   const copyBtn = document.getElementById('copyBtn');

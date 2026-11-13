@@ -24,6 +24,13 @@ return [
     'characters' => [
         'Mello' => 'Mello: the pixel-art cat from the first reference image — a cream-white cat with orange/brown patches riding a purple flying saucer with a glass dome. Keep Mello looking exactly like the reference.',
         'Lelo' => 'Lelo: the girl from the 2nd reference image — chibi pixel-art girl with long straight dark-brown hair, big dark eyes, pale skin with pink cheeks, a black long-sleeve dress with a white collar and white ribbon bow, white socks and black shoes. Keep her look exactly like the reference.',
+        'Loki' => 'Loki: the boy from the 2nd reference image — chibi pixel-art boy with messy dark-brown hair, big dark eyes, pale skin, a black leather jacket over a black shirt, black ripped jeans and black shoes. Keep his look exactly like the reference.',
+    ],
+
+    // الطاقم: مين يطلع في الـGIF + صوره المرجعية
+    'crews' => [
+        'lelo' => ['chars' => ['Mello', 'Lelo'], 'refs' => ['images/mello-ref.png', 'images/lelo-ref.png']],
+        'loki' => ['chars' => ['Mello', 'Loki'], 'refs' => ['images/mello-ref.png', 'images/loki-ref.png']],
     ],
 
     // قطة الرحلة (نفسها لكل البطاقات)
@@ -47,21 +54,27 @@ return [
 
     // أسئلة البرومبت — chips = اقتراحات سريعة
     'questions' => [
-        'ar' => [
-            'action' => ['q' => 'وش الفكرة؟ وش يصير بين Mello و Lelo؟', 'ph' => 'مثال: Mello يسرق شعر Lelo ويهرب',
-                         'chips' => ['Mello و Lelo يرقصون', 'Mello و Lelo يطيرون بين النجوم']],
-            'world'  => ['q' => 'وين يصير المشهد؟',            'ph' => 'مثال: غرفة ليلية فيها نافذة على المدينة',
-                         'chips' => ['غرفة نوم مريحة', 'على سطح القمر']],
-            'style'  => ['q' => 'وش الستايل الفني؟',         'ph' => 'مثال: رسم كرتوني ناعم',
-                         'chips' => ['بكسل آرت', 'رسم كرتوني']],
+        'lelo' => [
+            'ar' => [
+                'action' => ['q' => 'وش الفكرة؟ وش يصير بين Mello و Lelo؟', 'chips' => ['Mello و Lelo يرقصون', 'Mello و Lelo يطيرون بين النجوم']],
+                'world'  => ['q' => 'وين يصير المشهد؟', 'chips' => ['غرفة نوم مريحة', 'على سطح القمر']],
+                'style'  => ['q' => 'وش الستايل الفني؟', 'chips' => ['بكسل آرت', 'رسم كرتوني']],
+            ],
+            'en' => [
+                'action' => ['q' => 'What happens between Mello and Lelo?', 'chips' => ['Mello and Lelo dancing', 'Mello and Lelo flying among the stars']],
+                'world'  => ['q' => 'Where does it happen?', 'chips' => ['A cozy bedroom', 'On the moon']],
+                'style'  => ['q' => 'Which art style?', 'chips' => ['Pixel art', 'Cartoon']],
+            ],
         ],
-        'en' => [
-            'action' => ['q' => 'What is the idea? What happens between Mello and Lelo?', 'ph' => 'e.g. Mello steals Lelo\'s hair tie and runs',
-                         'chips' => ['Mello and Lelo dancing', 'Mello and Lelo flying among the stars']],
-            'world'  => ['q' => 'Where does it happen?',      'ph' => 'e.g. a cozy room at night with a city window',
-                         'chips' => ['A cozy bedroom', 'On the moon']],
-            'style'  => ['q' => 'Which art style?',           'ph' => 'e.g. soft cartoon',
-                         'chips' => ['Pixel art', 'Cartoon']],
+        'loki' => [
+            'ar' => [
+                'ball' => ['q' => 'وين تلعبون كورة؟', 'chips' => ['كورة في الملعب', 'كورة في الفضاء']],
+                'race' => ['q' => 'وين سباق السيارات؟', 'chips' => ['سباق سيارات بالشارع', 'سباق سيارات على القمر']],
+            ],
+            'en' => [
+                'ball' => ['q' => 'Where do you play football?', 'chips' => ['Football in the stadium', 'Football in space']],
+                'race' => ['q' => 'Where is the car race?', 'chips' => ['Car race on the street', 'Car race on the moon']],
+            ],
         ],
     ],
 
@@ -116,9 +129,11 @@ return [
             'too_many'     => 'استنى شوي قبل ما تولّد بطاقة ثانية ⏳',
             'copy_prompt'  => 'نسخ البرومبت',
             'download_gif' => 'تحميل GIF',
-            'lello_hi'     => 'أهلاً يا :name! 👋 أنا Lelo من الطاقم. وصلت للمحطة الثانية! وش تبي نسوي؟ ترفع مقطع من الاستديو، أو نسوي GIF لي أنا و Mello؟',
+            'lello_hi'     => 'أهلاً يا :name',
+            'mode_lelo'    => 'اصنع GIF مع Lelo و Mello',
+            'mode_loki'    => 'اصنع GIF مع Loki و Mello',
             'clip_title'   => 'حوّل مقطعك لـ GIF',
-            'mode_clip'    => 'ارفع مقطع من الاستديو',
+            'mode_clip'    => 'حوّل مقطعك لـ GIF',
             'mode_clip_sub'=> 'اختار جزء من فيديو ويصير GIF',
             'mode_ai'      => 'سوّي GIF لـ Lelo و Mello',
             'mode_ai_sub'  => 'جاوب على أسئلتي سؤال سؤال والذكاء الاصطناعي يرسمه',
@@ -186,9 +201,11 @@ return [
             'too_many'     => 'Wait a moment before generating another pass ⏳',
             'copy_prompt'  => 'Copy prompt',
             'download_gif' => 'Download GIF',
-            'lello_hi'     => "Hi :name! 👋 I'm Lelo from the crew. You reached stop two! What shall we do? Upload a clip from your gallery, or make a GIF of me and Mello?",
+            'lello_hi'     => 'Hi :name',
+            'mode_lelo'    => 'Make a GIF with Lelo & Mello',
+            'mode_loki'    => 'Make a GIF with Loki & Mello',
             'clip_title'   => 'Turn your clip into a GIF',
-            'mode_clip'    => 'Upload a clip from your gallery',
+            'mode_clip'    => 'Turn your clip into a GIF',
             'mode_clip_sub'=> 'Pick part of a video and turn it into a GIF',
             'mode_ai'      => 'Make a Lelo & Mello GIF',
             'mode_ai_sub'  => 'Answer my questions one by one and AI draws it',
