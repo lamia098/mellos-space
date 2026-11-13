@@ -51,6 +51,7 @@
         <span class="foot-links">
             <a href="mailto:lamia16160@gmail.com">✉ lamia16160@gmail.com</a>
             <a href="https://github.com/lamia098" target="_blank" rel="noopener">GitHub · lamia098</a>
+            <a href="https://x.com/UUAAEU" target="_blank" rel="noopener">𝕏 · @UUAAEU</a>
         </span>
     </footer>
 
