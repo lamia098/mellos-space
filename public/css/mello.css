@@ -759,3 +759,80 @@ body.stage-world .world-bg{opacity:.55}
 .mode-back:hover{color:#fff}
 .builder{display:grid;gap:14px}
 @media (max-width:620px){.modes{grid-template-columns:1fr}.lello .mode-btn{min-height:120px}}
+
+/* ===== v19: turquoise + meteors + crew + trips ===== */
+:root{--tq:#3fe0d0;--tq2:#1fb5b0}
+.headline{background:linear-gradient(90deg,#f08ac8,#b9a6ff 45%,var(--tq));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.nc-btn,.ribbon{box-shadow:0 0 0 3px var(--tq2),0 0 18px rgba(63,224,208,.35)}
+.tk-flight,.speech-name{color:var(--tq)}
+.mode-btn:hover,.chip:hover,.chip.on{border-color:var(--tq)!important;box-shadow:0 0 14px rgba(63,224,208,.45)}
+.lello .lello-img{object-fit:contain;image-rendering:pixelated;background:linear-gradient(180deg,#1c1727,#123a3a);box-shadow:0 0 0 3px var(--tq2)}
+
+/* shooting stars */
+.meteors{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.meteors i{position:absolute;top:-10px;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(63,224,208,.8);opacity:0;animation:meteor 7s linear infinite}
+.meteors i::after{content:"";position:absolute;top:50%;right:0;width:120px;height:1px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(63,224,208,.9),transparent)}
+.meteors i{transform:rotate(-35deg)}
+.meteors i:nth-child(1){left:20%;animation-delay:0s}
+.meteors i:nth-child(2){left:55%;animation-delay:2.3s;animation-duration:8s}
+.meteors i:nth-child(3){left:85%;animation-delay:4.1s}
+.meteors i:nth-child(4){left:35%;animation-delay:5.6s;animation-duration:9s}
+.meteors i:nth-child(5){left:70%;animation-delay:1.2s;animation-duration:10s}
+.meteors i:nth-child(6){left:5%;animation-delay:3.4s;animation-duration:11s}
+.meteors i:nth-child(5)::after,.meteors i:nth-child(5){box-shadow:0 0 6px 2px rgba(240,138,200,.8)}
+@keyframes meteor{0%{opacity:0;transform:rotate(-35deg) translateX(0)}4%{opacity:1}22%{opacity:0;transform:rotate(-35deg) translateX(-460px)}100%{opacity:0;transform:rotate(-35deg) translateX(-460px)}}
+@media (prefers-reduced-motion:reduce){.meteors{display:none}}
+
+/* crew intro */
+.crew{width:min(560px,94vw);margin:6px auto 14px;text-align:center;position:relative;z-index:2}
+.crew-title{margin:0;color:var(--tq);font-size:17px;font-weight:700;text-shadow:0 0 10px rgba(63,224,208,.5)}
+.crew-sub{margin:4px 0 10px;color:#e9e3ff;font-size:13px;opacity:.85}
+.crew-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+.crew-row::before{content:"";position:absolute;top:58%;left:12%;right:12%;border-top:2px dashed rgba(63,224,208,.45);z-index:0}
+.crew-card{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 12px;border-radius:14px;background:rgba(20,16,38,.55);border:1px solid rgba(63,224,208,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;animation:crewIn .7s ease-out forwards;animation-delay:var(--d)}
+.crew-trip{font-size:10px;font-weight:700;color:#0e2b2a;background:var(--tq);border-radius:999px;padding:1px 9px}
+.crew-img{height:74px;width:auto;image-rendering:pixelated;margin:4px 0 2px;animation:bob 3s ease-in-out infinite;animation-delay:var(--d)}
+.crew-card b{color:#fff;font-size:14px}
+.crew-card span:last-child{color:#d9d2f5;font-size:11.5px;line-height:1.4}
+@keyframes crewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* trip badges */
+.trip-badge{display:table;margin:14px auto 8px;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--tq);border:1px solid rgba(63,224,208,.6);background:rgba(10,30,32,.55);position:relative;z-index:2;text-shadow:0 0 8px rgba(63,224,208,.5)}
+.menu>.trip-badge{margin-top:0}
+.gen-loki{height:96px;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite;margin-bottom:-6px}
+.gen-overlay .trip-badge{margin:0 auto 6px}
+
+/* ===== v20: calm blue + turquoise blended in ===== */
+:root{--sky:#7fa8ff;--sky2:#4f73c9;--deep:#0f1733}
+body{background:linear-gradient(180deg,#0f1733 0%,#141030 45%,#0d1f2e 100%) fixed}
+.headline{background:linear-gradient(90deg,#f08ac8,#b9a6ff 30%,var(--sky) 60%,var(--tq));-webkit-background-clip:text;background-clip:text}
+.sub{color:#cfe0ff}
+/* name card */
+.namecard{background:linear-gradient(180deg,#1f2a5c,#1a2448);box-shadow:inset 0 0 0 4px #10183a,inset 0 0 0 8px var(--sky)}
+.nc-head{background:linear-gradient(90deg,var(--sky),var(--tq))}
+.nc-dots i:nth-child(3){background:#f08ac8}
+.nc-label{color:var(--tq)}
+.nc-field{background:#0d1430;box-shadow:inset 0 0 0 3px var(--sky),inset 0 0 0 6px #10183a}
+.nc-field:focus-within{box-shadow:inset 0 0 0 3px var(--tq),inset 0 0 0 6px #10183a}
+.nc-prompt{color:var(--tq)}
+.nc-field input{caret-color:var(--tq)}
+.nc-btn{background:#10183a}
+.nc-btn span{background:linear-gradient(90deg,#9cc0ff,#7fe9dd);color:#0f1733;box-shadow:inset 0 -6px 0 #4f9fb5,inset 0 3px 0 #d6f7ff}
+.nc-btn:hover span{background:linear-gradient(90deg,#b4d0ff,#9ff2e8)}
+.nc-btn:active span{box-shadow:inset 0 -2px 0 #4f9fb5}
+/* ticket: blue/turquoise edge, pink stays as accent */
+.tk{--o:#8fb4ff}
+.tk-in{background-image:linear-gradient(135deg,rgba(63,224,208,.18),transparent 60%)}
+/* crew + panels */
+.crew-card{background:rgba(15,23,51,.6);border-color:rgba(127,168,255,.4)}
+.crew-row::before{border-top-color:rgba(127,168,255,.5)}
+.crew-card:nth-child(1) .crew-trip{background:#f3a6d3}
+.crew-card:nth-child(2) .crew-trip{background:var(--sky)}
+.crew-card:nth-child(3) .crew-trip{background:var(--tq)}
+.share{background:linear-gradient(135deg,rgba(127,168,255,.16),rgba(63,224,208,.10) 50%,rgba(240,138,200,.06))}
+.share .gif-dl{background:rgba(63,224,208,.3);border-color:rgba(160,240,230,.6)}
+.speech{border-color:var(--sky)}
+.trip-badge{border-color:rgba(127,168,255,.6);background:rgba(15,23,51,.6)}
+.gen-overlay{background:radial-gradient(circle at 50% 40%,rgba(31,42,92,.92),rgba(10,14,30,.96))}
+.meteors i:nth-child(2),.meteors i:nth-child(4){box-shadow:0 0 6px 2px rgba(127,168,255,.85)}
+.meteors i:nth-child(2)::after,.meteors i:nth-child(4)::after{background:linear-gradient(90deg,rgba(127,168,255,.9),transparent)}

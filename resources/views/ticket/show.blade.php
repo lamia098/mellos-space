@@ -15,6 +15,7 @@
     @endif
 
     {{-- آلة التذاكر القديمة — Mello جالس فوقها --}}
+    <p class="trip-badge">{{ $t['trip1'] }}</p>
     <div class="printer" aria-hidden="true">
         <img src="{{ asset('images/mello.png') }}" alt="" class="pr-mello">
         <div class="pr-body">
@@ -92,9 +93,10 @@
     @if(! $art)
     <section class="lello wait" id="lello">
         <div class="menu">
+            <p class="trip-badge">{{ $t['trip2'] }}</p>
 
             <div class="menu-head">
-                <img src="{{ asset('images/lello.jpg') }}?v=3" alt="Lelo" class="lello-img">
+                <img src="{{ asset('images/lelo.png') }}?v=4" alt="Lelo" class="lello-img">
                 <div class="speech">
                     <span class="speech-name pixel">Lelo</span>
                     <p class="dlg-text" id="lelloText" data-full="{{ str_replace(':name', $name, $t['lello_hi']) }}">{{ str_replace(':name', $name, $t['lello_hi']) }}</p>
@@ -187,9 +189,11 @@
     </section>
 
     <div class="gen-overlay" id="genOverlay" hidden>
+        <p class="trip-badge">{{ $t['trip3'] }}</p>
+        <img class="gen-loki" src="{{ asset('images/loki.png') }}" alt="Loki">
         <div class="meow-box">
             <img class="meow-cat" src="{{ asset('media/cat-roll.webp') }}" alt="">
-            <img class="meow-video" src="{{ asset('media/meow-loading.webp') }}" alt="Meow Loading…">
+            <img class="meow-video" src="{{ asset('media/meow-loading.webp') }}?v=2" alt="Meow Loading…">
         </div>
         <p class="gen-msg">{{ $t['gen_wait'] }}</p>
     </div>

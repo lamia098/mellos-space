@@ -9,6 +9,28 @@
     <h1 class="headline">{{ $t['headline'] }}</h1>
     <p class="sub">{{ $t['sub'] }}</p>
 
+    <div class="crew" aria-label="{{ $t['crew_title'] }}">
+        <p class="crew-title">{{ $t['crew_title'] }}</p>
+        <p class="crew-sub">{{ $t['crew_sub'] }}</p>
+        <ol class="crew-row">
+            <li class="crew-card" style="--d:0s">
+                <span class="crew-trip">{{ $t['trip'] }} 1</span>
+                <img src="{{ asset('images/mello.png') }}" alt="" class="crew-img">
+                <b class="pixel">Mello</b><span>{{ $t['crew_mello'] }}</span>
+            </li>
+            <li class="crew-card" style="--d:.6s">
+                <span class="crew-trip">{{ $t['trip'] }} 2</span>
+                <img src="{{ asset('images/lelo.png') }}" alt="" class="crew-img">
+                <b class="pixel">Lelo</b><span>{{ $t['crew_lelo'] }}</span>
+            </li>
+            <li class="crew-card" style="--d:1.2s">
+                <span class="crew-trip">{{ $t['trip'] }} 3</span>
+                <img src="{{ asset('images/loki.png') }}" alt="" class="crew-img">
+                <b class="pixel">Loki</b><span>{{ $t['crew_loki'] }}</span>
+            </li>
+        </ol>
+    </div>
+
     <form class="name-form namecard" method="GET" action="{{ route('ticket.show') }}" id="nameForm" novalidate
           data-err="{{ $t['err_required'] }}">
         <div class="nc-head">
