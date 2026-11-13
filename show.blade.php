@@ -1,104 +1,158 @@
 @extends('layouts.app')
 
 @section('title', $name . ' — ' . $t['title'])
-@if($art && $artType === 'gif')
-    @section('og_image', $art)
-@endif
+@section('og_image', route('og.ticket', ['name' => $name, 'v' => 3]))
 
 @section('content')
 <section class="ticket-page">
+    @if(! $art)
+        <video class="world-bg" src="{{ asset('media/aurora.mp4') }}" autoplay muted loop playsinline aria-hidden="true" onloadedmetadata="this.playbackRate=.5"></video>
+    @endif
 
     {{-- واجهة المحل (تختفي بعد الطباعة ويتغير العالم) --}}
     @if(! $art)
         <div class="store-scene store-mini">@include('ticket._store')</div>
     @endif
 
-    {{-- MELLO بصحنه الطائر يطبع التذكرة --}}
-    <div class="ufo-printer" aria-hidden="true">
-        <img src="{{ asset('images/mello-ufo.gif') }}" alt="" class="ufo-img">
-        <span class="ufo-beam"></span>
-        <span class="ufo-label pixel">{{ $t['printing'] }}</span>
+    {{-- آلة التذاكر القديمة — Mello جالس فوقها --}}
+    <div class="printer" aria-hidden="true">
+        <img src="{{ asset('images/mello.png') }}" alt="" class="pr-mello">
+        <div class="pr-body">
+            <i class="pr-bolt b1"></i><i class="pr-bolt b2"></i><i class="pr-bolt b3"></i><i class="pr-bolt b4"></i>
+            <span class="pr-sign pixel">✦ TICKET ✦</span>
+            <div class="pr-panel">
+                <span class="pr-lights"><i></i><i></i><i></i></span>
+                <div class="pr-screen"><span class="pixel">{{ $t['printing'] }}</span></div>
+                <span class="pr-dial"></span>
+            </div>
+            <i class="pr-crank"></i>
+        </div>
+        <div class="pr-slot"></div>
     </div>
 
     {{-- التذكرة --}}
     <div class="print-out">
         <div class="ticket-glow">
-            <article class="vt" id="ticket" aria-label="{{ $name }} — FLY TO SPACE MELLO">
-                <div class="vt-stub">
-                    <i class="vt-planet p1"></i>
-                    <span class="vt-admit">FLY TO SPACE MELLO</span>
-                    <i class="vt-planet p2"></i>
-                    <i class="vt-star s1"></i><i class="vt-star s2"></i>
-                </div>
-                <div class="vt-perf"></div>
-
-                <div class="vt-main">
-                    <span class="vt-edge top" aria-hidden="true"></span>
-                    <span class="vt-edge bottom" aria-hidden="true"></span>
-                    <span class="vt-no pixel"># {{ $number }}</span>
-                    <div class="vt-window {{ $art ? 'has-art' : '' }}" id="ticketArt">
-                        @if($art && $artType === 'gif')
-                            <img src="{{ $art }}" alt="{{ $prompt }}" class="vt-gif">
-                        @elseif($art)
-                            <div class="vt-gif px-sheet" style="background-image:url('{{ $art }}')" role="img" aria-label="{{ $prompt }}"></div>
-                        @else
-                            <img src="{{ asset('images/mello-ufo.gif') }}" alt="MELLO" class="vt-mello">
-                        @endif
-                    </div>
-                    <div class="vt-text">
-                        <div class="vt-name">
-                            <strong id="tName">{{ $name }}</strong>
+            <article class="tk" id="ticket" aria-label="{{ $name }} — FLY TO SPACE · Mello">
+                <div class="tk-in">
+                    <div class="tk-main">
+                        <div class="tk-window tk-space" id="ticketArt">
+                            <i class="tk-stars" aria-hidden="true"></i>
+                            <img src="{{ asset('images/mello-ufo.gif') }}" alt="Mello" class="tk-ufo">
                         </div>
-                        <span class="vt-sub pixel">✦ ONE WAY · AI ERA ✦</span>
                     </div>
-                </div>
-
-                <div class="vt-perf"></div>
-                <div class="vt-code">
-                    <div class="vt-bars" aria-hidden="true">
-                        @foreach(str_split(str_pad(decbin(crc32($name) & 0xFFFFFF), 24, '0', STR_PAD_LEFT)) as $bit)<i class="b{{ $bit }}"></i>@endforeach
+                    <div class="tk-perf" aria-hidden="true"></div>
+                    <div class="tk-stub">
+                        <div class="tk-card">
+                            <img class="tk-logo" src="{{ asset('images/logo.png') }}" alt="انطلاقة">
+                            <span class="tk-title">TICKET</span>
+                            <div class="tk-info">
+                                <div class="tk-date"><b>{{ now('Asia/Riyadh')->format('d') }}</b><b>{{ now('Asia/Riyadh')->format('m') }}</b></div>
+                                <div class="tk-meta">
+                                    <small>time</small>
+                                    <span>{{ now('Asia/Riyadh')->format('h:i A') }}</span>
+                                    <hr>
+                                    <span>#{{ $number }}</span>
+                                </div>
+                            </div>
+                            <div class="tk-lucky">
+                                <strong id="tName">{{ $name }}</strong>
+                                <i class="tk-star" aria-hidden="true"></i>
+                            </div>
+                            <span class="tk-flight pixel">{{ $flight }}</span>
+                        </div>
                     </div>
-                    <span class="vt-flight pixel">{{ $flight }}</span>
                 </div>
             </article>
         </div>
     </div>
 
+    {{-- الـGIF في نافذة بكسل مستقلة تحت التذكرة --}}
+    @if($art)
+        <section class="gif-win" id="gifWin">
+            <div class="gw-bar">
+                <span class="gw-title pixel">Mello.GIF</span>
+                <span class="gw-btns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+            </div>
+            <div class="gw-body">
+                @if($artType === 'gif')
+                    <img src="{{ $art }}" alt="{{ $prompt }}" class="gw-img">
+                @else
+                    <div class="gw-img px-sheet" style="background-image:url('{{ $art }}')" role="img" aria-label="{{ $prompt }}"></div>
+                @endif
+            </div>
+        </section>
+    @endif
+
     @if($note)
         <p class="note-off">{{ $t['gen_off'] }}</p>
     @endif
 
-    {{-- LELLO وقائمة الـGIF (بستايل قائمة ألعاب) --}}
+    {{-- Lelo وقائمة الـGIF (بستايل قائمة ألعاب) --}}
     @if(! $art)
     <section class="lello wait" id="lello">
         <div class="menu">
-            <span class="menu-moon" aria-hidden="true"></span>
-            <span class="mt t1">@include('ticket._tree')</span>
-            <span class="mt t2">@include('ticket._tree')</span>
-            <span class="mt t3">@include('ticket._tree')</span>
 
             <div class="menu-head">
-                <img src="{{ asset('images/lello.jpg') }}" alt="LELLO" class="lello-img">
+                <img src="{{ asset('images/lello.jpg') }}?v=3" alt="Lelo" class="lello-img">
                 <div class="speech">
-                    <span class="speech-name pixel">LELLO</span>
+                    <span class="speech-name pixel">Lelo</span>
                     <p class="dlg-text" id="lelloText" data-full="{{ str_replace(':name', $name, $t['lello_hi']) }}">{{ str_replace(':name', $name, $t['lello_hi']) }}</p>
                 </div>
             </div>
 
-            <form class="builder" method="POST" action="{{ route('ticket.generate') }}" id="gifForm" novalidate
+            <div class="modes" id="modes">
+                <button type="button" class="mbtn mode-btn" data-mode="clip"><span class="mode-ic">🎬</span><span>{{ $t['mode_clip'] }}</span><small>{{ $t['mode_clip_sub'] }}</small></button>
+                <button type="button" class="mbtn mode-btn" data-mode="ai"><span class="mode-ic">✦</span><span>{{ $t['mode_ai'] }}</span><small>{{ $t['mode_ai_sub'] }}</small></button>
+            </div>
+
+            <div class="clip mode-pane" data-pane="clip" hidden id="clipMaker" data-upload="{{ route('ticket.upload') }}" data-token="{{ csrf_token() }}"
+                 data-name="{{ $name }}" data-lang="{{ $lang }}" data-dl="{{ $t['download_gif'] }}"
+                 data-err-type="{{ $t['clip_err_type'] }}" data-err-read="{{ $t['clip_err_read'] }}" data-too-many="{{ $t['too_many'] }}">
+                <button type="button" class="mode-back pixel">{{ $t['mode_back'] }}</button>
+                <div class="mbtn mbtn-wide mbtn-title"><img class="peek" src="{{ asset('images/cat-peek.png') }}" alt="" aria-hidden="true"><i class="cry l" aria-hidden="true"></i><i class="cry r" aria-hidden="true"></i><span>{{ $t['clip_title'] }}</span></div>
+
+                <label class="mbtn mbtn-wide clip-pick">
+                    <input type="file" id="clipFile" accept="video/*" class="sr-only">
+                    <span>{{ $t['clip_pick'] }}</span>
+                </label>
+
+                <div class="clip-stage" id="clipStage" hidden>
+                    <div class="clip-screen"><video id="clipVideo" muted playsinline></video></div>
+                    <div class="mbtn mbtn-wide clip-row">
+                        <span>{{ $t['clip_start'] }} <b id="clipStartLbl">0.0s</b></span>
+                        <input type="range" id="clipStart" min="0" max="0" step="0.1" value="0">
+                    </div>
+                    <div class="clip-row2">
+                        <span class="clip-lbl">{{ $t['clip_len'] }}</span>
+                        <button type="button" class="mbtn chip-btn" data-len="1">1s</button>
+                        <button type="button" class="mbtn chip-btn on" data-len="2">2s</button>
+                        <button type="button" class="mbtn chip-btn" data-len="3">3s</button>
+                    </div>
+                </div>
+
+                <button class="ribbon" type="button" id="makeGif" disabled><span>{{ $t['make_gif'] }}</span></button>
+                <p class="err" id="clipErr" role="alert"></p>
+            </div>
+            <form class="builder mode-pane" data-pane="ai" hidden method="POST" action="{{ route('ticket.generate') }}" id="gifForm" novalidate
                   data-err="{{ $t['err_required'] }}" data-gen-error="{{ $t['gen_error'] }}" data-too-many="{{ $t['too_many'] }}"
                   data-lang="{{ $lang }}" data-strength='@json($t['strength'])'>
                 @csrf
+                <button type="button" class="mode-back pixel">{{ $t['mode_back'] }}</button>
                 <input type="hidden" name="lang" value="{{ $lang }}">
                 <input type="hidden" name="name" value="{{ $name }}">
 
                 @foreach($questions as $key => $q)
                     <div class="q step {{ $key === array_key_first($questions) ? 'on' : '' }}" data-key="{{ $key }}">
-                        <div class="mbtn mbtn-wide mbtn-title"><label for="q-{{ $key }}">{{ $q['q'] }}</label></div>
+                        <div class="mbtn mbtn-wide mbtn-title"><img class="peek" src="{{ asset('images/cat-peek.png') }}" alt="" aria-hidden="true"><i class="cry l" aria-hidden="true"></i><i class="cry r" aria-hidden="true"></i><label for="q-{{ $key }}">{{ $q['q'] }}</label></div>
                         @if(count($q['chips']))
                             <div class="mgrid">
                                 @foreach($q['chips'] as $chip)
-                                    <button type="button" class="mbtn chip-btn" data-for="q-{{ $key }}">{{ $chip }}</button>
+                                    @if(is_array($chip))
+                                        <button type="button" class="mbtn chip-btn has-media" data-for="q-{{ $key }}" data-value="{{ $chip['t'] }}"><video class="chip-media" src="{{ asset($chip['media']) }}" autoplay muted loop playsinline></video><span>{{ $chip['t'] }}</span></button>
+                                    @else
+                                        <button type="button" class="mbtn chip-btn" data-for="q-{{ $key }}" data-value="{{ $chip }}">{{ $chip }}</button>
+                                    @endif
                                 @endforeach
                             </div>
                         @endif
@@ -122,18 +176,21 @@
                         <span class="meter" title="{{ $t['strength_lbl'] }}"><i></i><i></i><i></i><i></i></span>
                         <span class="meter-lbl" id="meterLbl">{{ $t['strength'][0] }}</span>
                     </div>
-                    <p class="pl-text" id="promptLive" data-base="{{ $lang === 'ar' ? 'GIF متحرك فيه MELLO و LELLO' : 'An animated GIF of MELLO and LELLO' }}"></p>
+                    <p class="pl-text" id="promptLive" data-base="{{ $lang === 'ar' ? 'GIF متحرك فيه Mello و Lelo' : 'An animated GIF of Mello and Lelo' }}"></p>
                 </div>
 
-                <button class="ribbon" type="submit" id="makeGif"><span>✨ {{ $t['make_gif'] }} ✨</span></button>
+                <button class="ribbon" type="submit" id="makeAi"><span>{{ $t['make_ai'] }}</span></button>
                 <p class="err" id="nameErr" role="alert">{{ $errors->first('name') }}</p>
             </form>
+            <script src="{{ asset('js/clip.js') }}?v=3" defer></script>
         </div>
     </section>
 
     <div class="gen-overlay" id="genOverlay" hidden>
-        <img src="{{ asset('images/mello-ufo.gif') }}" alt="" class="gen-ufo">
-        <div class="gen-bar"><span></span></div>
+        <div class="meow-box">
+            <img class="meow-cat" src="{{ asset('media/cat-roll.webp') }}" alt="">
+            <img class="meow-video" src="{{ asset('media/meow-loading.webp') }}" alt="Meow Loading…">
+        </div>
         <p class="gen-msg">{{ $t['gen_wait'] }}</p>
     </div>
     @endif

@@ -12,7 +12,7 @@ class GifMaker
      * @param  int  $size  مقاس كل لقطة بالبكسل في الـGIF
      * @param  int  $delay  مدة كل لقطة (بأجزاء من مئة من الثانية)
      */
-    public static function fromSheet(string $sheet, int $size = 384, int $delay = 28): ?string
+    public static function fromSheet(string $sheet, int $size = 480, int $delay = 16): ?string
     {
         if (! function_exists('imagecreatefromstring') || ! function_exists('imagegif')) {
             return null;
@@ -23,11 +23,13 @@ class GifMaker
         }
         $w = intdiv(imagesx($src), 2);
         $h = intdiv(imagesy($src), 2);
+        // نقص شوي من أطراف كل لقطة عشان ما تطلع خطوط الفواصل
+        $ix = (int) round($w * 0.025); $iy = (int) round($h * 0.025);
 
         $frames = [];
         foreach ([[0, 0], [1, 0], [0, 1], [1, 1]] as [$cx, $cy]) {
             $frame = imagecreatetruecolor($size, $size);
-            imagecopyresampled($frame, $src, 0, 0, $cx * $w, $cy * $h, $size, $size, $w, $h);
+            imagecopyresampled($frame, $src, 0, 0, $cx * $w + $ix, $cy * $h + $iy, $size, $size, $w - 2 * $ix, $h - 2 * $iy);
             imagetruecolortopalette($frame, true, 255);
             ob_start();
             imagegif($frame);
@@ -36,7 +38,10 @@ class GifMaker
         }
         imagedestroy($src);
 
-        return self::assemble($frames, $size, $delay);
+        // ذهاب وإياب (1 2 3 4 3 2) عشان الحركة تكون ناعمة وما تقفز
+        $loop = [$frames[0], $frames[1], $frames[2], $frames[3], $frames[2], $frames[1]];
+
+        return self::assemble($loop, $size, $delay);
     }
 
     /** يجمع عدة صور GIF (من GD) في GIF واحد متحرك يعيد نفسه */

@@ -80,6 +80,40 @@ class TicketController extends Controller
             : redirect($url);
     }
 
+    /** POST /gif — يحفظ الـGIF اللي سوّاه الطالب من مقطعه */
+    public function upload(Request $request)
+    {
+        $lang = $this->locale($request);
+        $t    = config("ticket.text.$lang");
+        $name = $this->clean((string) $request->input('name', ''));
+        if ($name === '' || mb_strlen($name) > (int) config('ticket.name_max', 32)) {
+            return response()->json(['message' => $t['err_required']], 422);
+        }
+
+        $file = $request->file('gif');
+        if (! $file || ! $file->isValid() || $file->getSize() > 8 * 1024 * 1024) {
+            return response()->json(['message' => $t['clip_err_read']], 422);
+        }
+        $bytes = file_get_contents($file->getRealPath());
+        if (substr($bytes, 0, 4) !== 'GIF8') {
+            return response()->json(['message' => $t['clip_err_read']], 422);
+        }
+
+        $id   = Str::lower(Str::random(10));
+        $disk = Storage::disk(config('ticket.disk', 'public'));
+        $disk->put("tickets/$id.gif", $bytes, 'public');
+        $disk->put("tickets/$id.json", json_encode([
+            'name'   => $name,
+            'prompt' => $name . ' — Mello.GIF',
+            'image'  => "tickets/$id.gif",
+            'lang'   => $lang,
+            'source' => 'clip',
+            'at'     => now()->toIso8601String(),
+        ], JSON_UNESCAPED_UNICODE));
+
+        return response()->json(['url' => route('ticket.saved', ['id' => $id])]);
+    }
+
     /** GET /t/{id} — بطاقة محفوظة (رابط المشاركة) */
     public function saved(Request $request, string $id)
     {
@@ -90,11 +124,24 @@ class TicketController extends Controller
         $data = json_decode($disk->get("tickets/$id.json"), true) ?: [];
 
         return $this->renderTicket($request, (string) ($data['name'] ?? ''), [
-            'art'      => ! empty($data['image']) ? $disk->url($data['image']) : null,
+            'art'      => ! empty($data['image']) ? route('ticket.media', ['file' => basename($data['image'])]) : null,
             'artType'  => str_ends_with((string) ($data['image'] ?? ''), '.gif') ? 'gif' : 'sheet',
             'prompt'   => $data['prompt'] ?? null,
             'shareUrl' => route('ticket.saved', ['id' => $id]),
             'note'     => $request->query('note') === 'off',
+        ]);
+    }
+
+    /** GET /m/{file} — يعرض الـGIF من مكان الحفظ (يشتغل مع أو بدون Bucket) */
+    public function media(string $file)
+    {
+        abort_unless(preg_match('/^[a-z0-9]{10}(-sheet)?\.(gif|png)$/', $file), 404);
+        $disk = Storage::disk(config('ticket.disk', 'public'));
+        abort_unless($disk->exists("tickets/$file"), 404);
+
+        return response($disk->get("tickets/$file"), 200, [
+            'Content-Type'  => str_ends_with($file, '.gif') ? 'image/gif' : 'image/png',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
         ]);
     }
 
@@ -114,7 +161,7 @@ class TicketController extends Controller
 
         return $this->renderTicket($request, $name, [
             'art' => null, 'artType' => null, 'prompt' => null, 'note' => false,
-            'shareUrl' => route('ticket.show', ['name' => $name]),
+            'shareUrl' => route('ticket.show', ['name' => $name, 'v' => 3]),
         ]);
     }
 
@@ -133,7 +180,7 @@ class TicketController extends Controller
             'name'    => $name,
             'flight'  => $flight,
             'number'  => $number,
-            'catName' => config('ticket.cat_name', 'MELLO'),
+            'catName' => config('ticket.cat_name', 'Mello'),
             'catSkin' => config('ticket.cat_skin', 'gray'),
             'questions' => config("ticket.questions.$lang"),
             'stage'     => ! empty($extra['art']) ? 'stage-world' : 'stage-print',
@@ -144,7 +191,7 @@ class TicketController extends Controller
     private function displayPrompt(array $a, string $lang): string
     {
         $ar = $lang === 'ar';
-        $parts = [$ar ? 'GIF متحرك فيه القط الرمادي MELLO و LELLO' : 'An animated GIF of MELLO the gray cat and LELLO'];
+        $parts = [$ar ? 'GIF متحرك فيه القط الرمادي Mello و Lelo' : 'An animated GIF of Mello the gray cat and Lelo'];
         $labels = $ar
             ? ['action' => 'الفكرة: ', 'world' => 'المكان: ', 'colors' => 'الألوان: ', 'style' => 'الستايل: ', 'extra' => '']
             : ['action' => 'idea: ', 'world' => 'place: ', 'colors' => 'colors: ', 'style' => 'style: ', 'extra' => ''];
@@ -162,18 +209,20 @@ class TicketController extends Controller
     {
         $chars = config('ticket.characters', []);
         $lines = [
-            'Create a 2x2 grid of FOUR sequential animation frames for a short looping GIF (frame order: top-left, top-right, bottom-left, bottom-right).',
-            'All four frames must show the SAME characters, SAME camera angle, SAME background and SAME art style; only the motion changes a little from frame to frame so it loops smoothly.',
-            'Each frame fills exactly one quarter of the image. No borders, no gutters, no frame numbers.',
-            'Characters (reference images attached: 1st = MELLO, 2nd = LELLO — keep both looking exactly like their references, in pixel-art style unless another style is requested):',
+            'Make a sprite sheet: a 2x2 grid of FOUR keyframes of ONE short, looping animation (order: top-left, top-right, bottom-left, bottom-right).',
+            'The four quadrants are exactly equal squares with no borders, gutters, labels or numbers between them.',
+            'Keep EVERYTHING identical between frames — same characters, same size, same position, same camera, same background and lighting.',
+            'Only the small motion of the action changes from frame to frame (like a smooth 4-step animation), so the frames blend into a smooth loop.',
+            'Characters (reference images attached: 1st = Mello, 2nd = Lelo). Keep both looking exactly like their references:',
             ...array_values($chars),
-            'The idea / action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'MELLO and LELLO having fun together'),
+            'Both characters are fully visible, centered, and not cropped by the frame edges.',
+            'The action to animate: ' . ($a['action'] !== '' ? $a['action'] : 'Mello and Lelo waving happily together'),
         ];
-        if ($a['world'])  $lines[] = 'Place: ' . $a['world'];
+        if ($a['world'])  $lines[] = 'Place / background: ' . $a['world'];
         if ($a['colors']) $lines[] = 'Color palette: ' . $a['colors'];
-        if ($a['style'])  $lines[] = 'Art style: ' . $a['style'];
+        $lines[] = 'Art style: ' . ($a['style'] !== '' ? $a['style'] : 'cute pixel art, clean outlines');
         if ($a['extra'])  $lines[] = 'Extra details: ' . $a['extra'];
-        $lines[] = 'Cute, wholesome and friendly. Do not include any text, letters, numbers or logos.';
+        $lines[] = 'Cute, wholesome and friendly. No text, letters, numbers, watermarks or logos.';
 
         return implode("\n", $lines);
     }
@@ -191,12 +240,13 @@ class TicketController extends Controller
             'n'       => 1,
         ];
 
-        // مع صورة LELLO المرجعية → images/edits (عشان تطلع نفس شكلها)
+        // مع صورة Lelo المرجعية → images/edits (عشان تطلع نفس شكلها)
         if ($refs) {
             try {
                 $req = clone $base;
                 foreach ($refs as $i => $path) {
-                    $req = $req->attach('image[]', file_get_contents($path), "ref$i.png");
+                    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'jpg' ? 'jpeg' : strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                    $req = $req->attach('image[]', file_get_contents($path), "ref$i.$ext", ['Content-Type' => "image/$ext"]);
                 }
                 $res = $req->post('https://api.openai.com/v1/images/edits', array_map('strval', $opts))
                     ->throw();
