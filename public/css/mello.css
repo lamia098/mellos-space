@@ -895,3 +895,5 @@ body{background:linear-gradient(180deg,#0f1733 0%,#141030 45%,#0d1f2e 100%) fixe
 @font-face{font-family:"Thmanyah";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
 body{font-synthesis:weight}
 [data-when][hidden]{display:none!important}
+.visitors{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px;border-radius:999px;font-size:13px;color:#cfe0ff;border:1px solid rgba(63,224,208,.5);background:rgba(15,23,51,.6)}
+.visitors b{color:var(--tq);font-size:14px}

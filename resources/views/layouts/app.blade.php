@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Tajawal:wght@400;500;700&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=24">
+    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=25">
 </head>
 <body class="{{ $stage ?? 'stage-store' }}">
     {{-- عالم ميلو (يظهر بعد طباعة التذكرة) --}}
@@ -53,6 +53,9 @@
             <a href="https://github.com/lamia098" target="_blank" rel="noopener">GitHub · lamia098</a>
             <a href="https://x.com/UUAAEU" target="_blank" rel="noopener">𝕏 · @UUAAEU</a>
         </span>
+        @if(! empty($visitors))
+            <span class="visitors" title="{{ $t['visitors'] }}">👀 <b>{{ number_format($visitors) }}</b> {{ $t['visitors'] }}</span>
+        @endif
     </footer>
 
     <script src="{{ asset('js/ticket.js') }}?v=6" defer></script>
