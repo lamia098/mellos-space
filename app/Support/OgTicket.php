@@ -86,8 +86,8 @@ class OgTicket
         imagefilledrectangle($im, $dx + 92, $sy0 + 226, $dx + 232, $sy0 + 228, $c('#f08ac8'));
         self::text($im, '#' . $num, $dx + 92, $sy0 + 238, 2, $c('#d9ccff'));
 
-        // الاسم + النجمة
-        self::nameWithStar($im, $name, $cx, (int) (($split + $sy1) / 2) + 6, $c);
+        // نجمة ذهبية (بدون اسم)
+        self::star($im, $cx, (int) (($split + $sy1) / 2) + 6, 52, $c);
 
         ob_start();
         imagepng($im, null, 9);
