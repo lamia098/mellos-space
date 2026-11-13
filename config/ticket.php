@@ -30,7 +30,7 @@ return [
     // الطاقم: مين يطلع في الـGIF + صوره المرجعية
     'crews' => [
         'lelo' => ['chars' => ['Mello', 'Lelo'], 'refs' => ['images/mello-ref.png', 'images/lelo-ref.png']],
-        'loki' => ['chars' => ['Mello', 'Loki'], 'refs' => ['images/mello-ref.png', 'images/loki-ref.png']],
+        'loki' => ['chars' => ['Mello', 'Loki'], 'refs' => ['images/loki-ref.png']],   // بدون صورة Mello عشان ما ترسم المركبة الفضائية
     ],
 
     // قطة الرحلة (نفسها لكل البطاقات)

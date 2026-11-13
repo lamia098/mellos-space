@@ -225,8 +225,13 @@ class TicketController extends Controller
             'Make a landscape sprite sheet: a grid of 3 columns x 2 rows = SIX keyframes of ONE short, smooth, looping animation (reading order: top row left to right, then bottom row left to right).',
             'The six cells are exactly equal squares with no borders, gutters, labels or numbers between them. The camera never moves: the background stays in exactly the same place in every cell.',
             'Each frame is only a small step after the previous one (like a 6-frame game sprite animation), so playing them in order looks smooth.',
-            "Characters (reference images attached: 1st = {$names[0]}, 2nd = {$names[1]}). Keep both looking exactly like their references:",
-            ...$chars,
+            ...($crew === 'loki'
+                ? [
+                    'Characters: Loki (the reference image attached) and Mello. Keep Loki looking exactly like his reference:',
+                    $all['Loki'] ?? 'Loki',
+                    'Mello: a small cute cat on its own — cream-white fur with orange/brown patches on the head and back, pink cheeks, tiny pink nose, big dark eyes. Mello is ONLY the cat: there is NO flying saucer, NO glass dome and NO spaceship anywhere in the image.',
+                ]
+                : ["Characters (reference images attached: 1st = {$names[0]}, 2nd = {$names[1]}). Keep both looking exactly like their references:", ...$chars]),
             'Both characters are fully visible, centered, and not cropped by the frame edges.',
         ];
 
