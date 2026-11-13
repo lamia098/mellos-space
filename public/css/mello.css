@@ -870,3 +870,27 @@ body{background:linear-gradient(180deg,#0f1733 0%,#141030 45%,#0d1f2e 100%) fixe
 .px-ar{display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;max-width:100%;height:auto!important;pointer-events:none}
 .headline.px-on{background:none;-webkit-text-fill-color:initial}
 .mode-btn .px-ar,.chip-btn .px-ar,.mbtn-title .px-ar{position:relative;z-index:1}
+
+/* ===== v22: loading = the jumping cat plays football with Loki ===== */
+.pitch{direction:ltr;position:relative;width:min(360px,88vw);height:160px;margin:0 auto}
+.pitch-cat{position:absolute;left:0;bottom:12px;width:150px;height:auto;image-rendering:pixelated}
+.pitch-loki{position:absolute;right:14px;bottom:12px;height:100px;image-rendering:pixelated;animation:lokiKick 3.2s ease-in-out infinite}
+.pitch-ball{position:absolute;left:118px;bottom:14px;width:26px;height:26px;animation:ballX 1.6s ease-in-out infinite alternate}
+.pitch-ball img{display:block;width:26px;height:26px;image-rendering:pixelated;animation:ballArc 1.6s ease-in-out infinite}
+.pitch-grass{position:absolute;left:0;right:0;bottom:4px;height:8px;background:repeating-linear-gradient(90deg,#3fe0d0 0 8px,#2bb5a8 8px 16px);box-shadow:0 4px 0 #1b6f78;opacity:.85}
+@keyframes ballX{from{transform:translateX(0)}to{transform:translateX(calc(min(360px,88vw) - 118px - 14px - 60px))}}
+@keyframes ballArc{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-58px) rotate(180deg)}}
+@keyframes lokiKick{0%,40%,60%,100%{transform:none}50%{transform:translateY(-8px) rotate(-6deg)}}
+.gen-overlay .gen-msg{margin-top:6px}
+@media (prefers-reduced-motion:reduce){.pitch-ball,.pitch-ball img,.pitch-loki{animation:none}}
+
+/* ===== v22: Thmanyah Sans for all Arabic text (Latin keeps the pixel/other fonts) ===== */
+@font-face{font-family:"Kufam";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"Tajawal";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"Pixelify Sans";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"Readex Pro";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"Reem Kufi";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"Silkscreen";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"Dancing Script";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:"Thmanyah";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+body{font-synthesis:weight}

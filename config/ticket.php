@@ -43,8 +43,8 @@ return [
         'key'     => env('OPENAI_API_KEY'),
         'model'   => env('OPENAI_IMAGE_MODEL', 'gpt-image-2'),
         'quality' => env('OPENAI_IMAGE_QUALITY', 'low'),   // low أرخص وأسرع
-        'size'    => '1024x1024',
-        'timeout' => 120,
+        'size'    => '1536x1024',   // صفين × 3 لقطات = 6 لقطات أنعم
+        'timeout' => 150,
         // صورة Lelo المرجعية: تنرسل للذكاء الاصطناعي عشان يرسمها نفس الشكل
         'references' => ['images/mello-ref.png', 'images/lelo-ref.png'],
     ],

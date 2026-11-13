@@ -161,10 +161,11 @@
 
     <div class="gen-overlay" id="genOverlay" hidden>
         <p class="trip-badge">{{ $t['trip3'] }}</p>
-        <img class="gen-loki" src="{{ asset('images/loki.png') }}" alt="Loki">
-        <div class="meow-box">
-            <img class="meow-cat" src="{{ asset('media/cat-roll.webp') }}" alt="">
-            <img class="meow-video" src="{{ asset('media/meow-loading.webp') }}?v=2" alt="Meow Loading…">
+        <div class="pitch" aria-label="Loki و Mello يلعبون كورة">
+            <img class="pitch-loki" src="{{ asset('images/loki.png') }}" alt="Loki">
+            <span class="pitch-ball"><img src="{{ asset('images/ball.png') }}" alt=""></span>
+            <img class="pitch-cat" src="{{ asset('media/cat-roll.webp') }}" alt="">
+            <i class="pitch-grass" aria-hidden="true"></i>
         </div>
         <p class="gen-msg">{{ $t['gen_wait'] }}</p>
     </div>

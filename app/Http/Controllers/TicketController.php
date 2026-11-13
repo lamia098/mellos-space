@@ -50,9 +50,19 @@ class TicketController extends Controller
 
         $path = null;
         if (filled(config('ticket.ai.key')) && trim(implode('', $answers)) !== '') {
-            @set_time_limit(180);
+            @set_time_limit(300);
             try {
-                $sheet = $this->callOpenAI($this->apiPrompt($answers, $crew), $crew);
+                try {
+                    $sheet = $this->callOpenAI($this->apiPrompt($answers, $crew), $crew);
+                } catch (\Throwable $e) {
+                    // لو المقاس العرضي ما انقبل، نرجع للشبكة المربعة 2×2
+                    Log::info('Wide sheet failed, retrying square', ['error' => $e->getMessage()]);
+                    config(['ticket.ai.size' => '1024x1024']);
+                    $sheet = $this->callOpenAI(str_replace(
+                        ['a grid of 3 columns x 2 rows = SIX keyframes', 'The six cells', '6-frame', 'Top row (3 frames)', 'Bottom row (3 frames)', 'all six frames', 'in all three'],
+                        ['a 2x2 grid of FOUR keyframes', 'The four cells', '4-frame', 'Top row (2 frames)', 'Bottom row (2 frames)', 'all four frames', 'in both'],
+                        $this->apiPrompt($answers, $crew)), $crew);
+                }
             } catch (\Throwable $e) {
                 Log::warning('Ticket image generation failed', ['error' => $e->getMessage()]);
 
@@ -212,8 +222,9 @@ class TicketController extends Controller
         $names = config("ticket.crews.$crew.chars", ['Mello', 'Lelo']);
         $chars = array_map(fn ($n) => $all[$n] ?? $n, $names);
         $lines = [
-            'Make a sprite sheet: a 2x2 grid of FOUR keyframes of ONE short, looping animation (order: top-left, top-right, bottom-left, bottom-right).',
-            'The four quadrants are exactly equal squares with no borders, gutters, labels or numbers between them.',
+            'Make a landscape sprite sheet: a grid of 3 columns x 2 rows = SIX keyframes of ONE short, smooth, looping animation (reading order: top row left to right, then bottom row left to right).',
+            'The six cells are exactly equal squares with no borders, gutters, labels or numbers between them. The camera never moves: the background stays in exactly the same place in every cell.',
+            'Each frame is only a small step after the previous one (like a 6-frame game sprite animation), so playing them in order looks smooth.',
             "Characters (reference images attached: 1st = {$names[0]}, 2nd = {$names[1]}). Keep both looking exactly like their references:",
             ...$chars,
             'Both characters are fully visible, centered, and not cropped by the frame edges.',
@@ -222,9 +233,9 @@ class TicketController extends Controller
         if ($crew === 'loki') {
             $ball = $a['ball'] !== '' ? $a['ball'] : 'football in a stadium';
             $race = $a['race'] !== '' ? $a['race'] : 'car race on a street';
-            $lines[] = 'Top-left and top-right frames: Loki and Mello playing ' . $ball . ' (kicking the ball, small motion between the two frames, same background in both).';
-            $lines[] = 'Bottom-left and bottom-right frames: Loki and Mello in a fun ' . $race . ', each driving a small cool race car side by side (small motion between the two frames, same background in both).';
-            $lines[] = 'Keep the characters the same size and style in all four frames. Sporty, energetic colors with blues and turquoise.';
+            $lines[] = 'Top row (3 frames): Loki and Mello playing ' . $ball . ' — Loki kicks the ball to Mello, the ball travels, Mello catches it (same background in all three).';
+            $lines[] = 'Bottom row (3 frames): Loki and Mello in a fun ' . $race . ', each driving a small cool race car side by side, wheels and speed lines moving a little each frame (same background in all three).';
+            $lines[] = 'Keep the characters the same size and style in all six frames. Sporty, energetic colors with blues and turquoise.';
             $lines[] = 'Art style: cute pixel art, clean outlines';
         } else {
             $lines[] = 'Keep EVERYTHING identical between frames — same characters, same size, same position, same camera, same background and lighting.';
@@ -248,7 +259,7 @@ class TicketController extends Controller
         $opts = [
             'model'   => $cfg['model'],
             'prompt'  => $prompt,
-            'size'    => $cfg['size'] ?? '1024x1024',
+            'size'    => $cfg['size'] ?? '1536x1024',
             'quality' => $cfg['quality'] ?? 'low',
             'n'       => 1,
         ];
