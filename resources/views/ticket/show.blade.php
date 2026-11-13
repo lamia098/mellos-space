@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $name . ' — ' . $t['title'])
+@section('og_image', route('og.ticket', ['name' => $name, 'v' => 3]))
 
 @section('content')
 <section class="ticket-page">
@@ -35,10 +36,9 @@
             <article class="tk" id="ticket" aria-label="{{ $name }} — FLY TO SPACE · Mello">
                 <div class="tk-in">
                     <div class="tk-main">
-                        <div class="tk-window" id="ticketArt">
-                            <i class="tk-spark s1"></i><i class="tk-spark s2"></i><i class="tk-spark s3"></i><i class="tk-spark s4"></i>
-                            <img src="{{ asset('images/mello.png') }}" alt="Mello" class="tk-mello">
-                            <span class="tk-fly pixel">FLY TO SPACE · Mello</span>
+                        <div class="tk-window tk-space" id="ticketArt">
+                            <i class="tk-stars" aria-hidden="true"></i>
+                            <img src="{{ asset('images/mello-ufo.gif') }}" alt="Mello" class="tk-ufo">
                         </div>
                     </div>
                     <div class="tk-perf" aria-hidden="true"></div>
@@ -101,9 +101,15 @@
                 </div>
             </div>
 
-            <div class="clip" id="clipMaker" data-upload="{{ route('ticket.upload') }}" data-token="{{ csrf_token() }}"
+            <div class="modes" id="modes">
+                <button type="button" class="mbtn mode-btn" data-mode="clip"><span class="mode-ic">🎬</span><span>{{ $t['mode_clip'] }}</span><small>{{ $t['mode_clip_sub'] }}</small></button>
+                <button type="button" class="mbtn mode-btn" data-mode="ai"><span class="mode-ic">✦</span><span>{{ $t['mode_ai'] }}</span><small>{{ $t['mode_ai_sub'] }}</small></button>
+            </div>
+
+            <div class="clip mode-pane" data-pane="clip" hidden id="clipMaker" data-upload="{{ route('ticket.upload') }}" data-token="{{ csrf_token() }}"
                  data-name="{{ $name }}" data-lang="{{ $lang }}" data-dl="{{ $t['download_gif'] }}"
                  data-err-type="{{ $t['clip_err_type'] }}" data-err-read="{{ $t['clip_err_read'] }}" data-too-many="{{ $t['too_many'] }}">
+                <button type="button" class="mode-back pixel">{{ $t['mode_back'] }}</button>
                 <div class="mbtn mbtn-wide mbtn-title"><img class="peek" src="{{ asset('images/cat-peek.png') }}" alt="" aria-hidden="true"><i class="cry l" aria-hidden="true"></i><i class="cry r" aria-hidden="true"></i><span>{{ $t['clip_title'] }}</span></div>
 
                 <label class="mbtn mbtn-wide clip-pick">
@@ -128,7 +134,55 @@
                 <button class="ribbon" type="button" id="makeGif" disabled><span>{{ $t['make_gif'] }}</span></button>
                 <p class="err" id="clipErr" role="alert"></p>
             </div>
-            <script src="{{ asset('js/clip.js') }}?v=1" defer></script>
+            <form class="builder mode-pane" data-pane="ai" hidden method="POST" action="{{ route('ticket.generate') }}" id="gifForm" novalidate
+                  data-err="{{ $t['err_required'] }}" data-gen-error="{{ $t['gen_error'] }}" data-too-many="{{ $t['too_many'] }}"
+                  data-lang="{{ $lang }}" data-strength='@json($t['strength'])'>
+                @csrf
+                <button type="button" class="mode-back pixel">{{ $t['mode_back'] }}</button>
+                <input type="hidden" name="lang" value="{{ $lang }}">
+                <input type="hidden" name="name" value="{{ $name }}">
+
+                @foreach($questions as $key => $q)
+                    <div class="q step {{ $key === array_key_first($questions) ? 'on' : '' }}" data-key="{{ $key }}">
+                        <div class="mbtn mbtn-wide mbtn-title"><img class="peek" src="{{ asset('images/cat-peek.png') }}" alt="" aria-hidden="true"><i class="cry l" aria-hidden="true"></i><i class="cry r" aria-hidden="true"></i><label for="q-{{ $key }}">{{ $q['q'] }}</label></div>
+                        @if(count($q['chips']))
+                            <div class="mgrid">
+                                @foreach($q['chips'] as $chip)
+                                    @if(is_array($chip))
+                                        <button type="button" class="mbtn chip-btn has-media" data-for="q-{{ $key }}" data-value="{{ $chip['t'] }}"><video class="chip-media" src="{{ asset($chip['media']) }}" autoplay muted loop playsinline></video><span>{{ $chip['t'] }}</span></button>
+                                    @else
+                                        <button type="button" class="mbtn chip-btn" data-for="q-{{ $key }}" data-value="{{ $chip }}">{{ $chip }}</button>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
+                        @if($key === 'extra')
+                            <textarea id="q-{{ $key }}" name="{{ $key }}" class="mbtn mbtn-input" rows="2" maxlength="140" placeholder="{{ $q['ph'] }}"></textarea>
+                        @else
+                            <input id="q-{{ $key }}" name="{{ $key }}" type="text" class="mbtn mbtn-input" maxlength="140" placeholder="{{ $q['ph'] }}">
+                        @endif
+                    </div>
+                @endforeach
+
+                <div class="mnav">
+                    <button type="button" class="mbtn mbtn-sm" id="stepBack">{{ $t['back'] }}</button>
+                    <span class="mdots" id="stepDots">@foreach($questions as $q)<i></i>@endforeach</span>
+                    <button type="button" class="mbtn mbtn-sm" id="stepNext">{{ $t['next'] }}</button>
+                </div>
+
+                <div class="prompt-live" aria-live="polite">
+                    <div class="pl-head">
+                        <span class="pixel">PROMPT.TXT</span>
+                        <span class="meter" title="{{ $t['strength_lbl'] }}"><i></i><i></i><i></i><i></i></span>
+                        <span class="meter-lbl" id="meterLbl">{{ $t['strength'][0] }}</span>
+                    </div>
+                    <p class="pl-text" id="promptLive" data-base="{{ $lang === 'ar' ? 'GIF متحرك فيه Mello و Lelo' : 'An animated GIF of Mello and Lelo' }}"></p>
+                </div>
+
+                <button class="ribbon" type="submit" id="makeAi"><span>{{ $t['make_ai'] }}</span></button>
+                <p class="err" id="nameErr" role="alert">{{ $errors->first('name') }}</p>
+            </form>
+            <script src="{{ asset('js/clip.js') }}?v=3" defer></script>
         </div>
     </section>
 
