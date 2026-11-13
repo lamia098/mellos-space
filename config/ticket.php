@@ -126,7 +126,7 @@ return [
             'back'         => '◀ رجوع',
             'passenger'    => 'المسافر',
             'printing'     => 'Mello يطبع تذكرتك…',
-            'make_gif'     => 'سوّي الـGIF',
+            'make_gif'     => 'حوّل لـ GIF',
             'another_gif'  => 'سوّي GIF ثاني',
         ],
         'en' => [
@@ -181,7 +181,7 @@ return [
             'back'         => '◀ Back',
             'passenger'    => 'PASSENGER',
             'printing'     => 'Mello is printing your ticket…',
-            'make_gif'     => 'Make the GIF',
+            'make_gif'     => 'Convert to GIF',
             'another_gif'  => 'Make another GIF',
         ],
     ],

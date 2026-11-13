@@ -1,9 +1,6 @@
 @extends('layouts.app')
 
 @section('title', $name . ' — ' . $t['title'])
-@if($art && $artType === 'gif')
-    @section('og_image', $art)
-@endif
 
 @section('content')
 <section class="ticket-page">
@@ -44,6 +41,7 @@
                     <div class="tk-perf" aria-hidden="true"></div>
                     <div class="tk-stub">
                         <div class="tk-card">
+                            <img class="tk-logo" src="{{ asset('images/logo.png') }}" alt="انطلاقة">
                             <span class="tk-title">TICKET</span>
                             <div class="tk-info">
                                 <div class="tk-date"><b>{{ now('Asia/Riyadh')->format('d') }}</b><b>{{ now('Asia/Riyadh')->format('m') }}</b></div>
@@ -125,7 +123,7 @@
                     </div>
                 </div>
 
-                <button class="ribbon" type="button" id="makeGif" disabled><span>✨ {{ $t['make_gif'] }} ✨</span></button>
+                <button class="ribbon" type="button" id="makeGif" disabled><span>{{ $t['make_gif'] }}</span></button>
                 <p class="err" id="clipErr" role="alert"></p>
             </div>
             <script src="{{ asset('js/clip.js') }}?v=1" defer></script>

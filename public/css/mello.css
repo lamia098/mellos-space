@@ -682,3 +682,21 @@ body.stage-print .pr-body{animation:prShake .18s steps(2) 1.5s 15}
 .ufo-printer{display:none}
 @media (max-width:620px){.pr-mello{right:6%;top:-60px}.pr-screen{min-width:0;max-width:52vw}.pr-crank{display:none}}
 .tk-mello{width:auto;height:78%;max-height:200px;max-width:60%}
+
+/* ===================== v12 — ألوان التذكرة على تصميم الموقع + شعار انطلاقة ===================== */
+.tk{--o:#f08ac8}
+.tk-in{background:repeating-conic-gradient(from 0deg at 34% 50%,rgba(255,255,255,.07) 0 5deg,transparent 5deg 13deg),
+  linear-gradient(100deg,#2a1450 0%,#4a2a8c 40%,#6b3fa0 68%,#c45a9e 100%)}
+.tk-window{border-color:#fff6c4;box-shadow:0 0 0 2px #e7c98f,inset 0 0 30px rgba(0,0,0,.45)}
+.tk-card{border:3px solid #b9a6ff;box-shadow:0 0 0 2px #1c1727;border-radius:4px;
+  background:linear-gradient(#2b2440 0 62%,transparent 62%),repeating-linear-gradient(90deg,#2b2440 0 7px,#3a3256 7px 14px)}
+.tk-logo{display:block;width:92%;height:auto;margin-top:2px}
+.tk-title{padding-top:2px;font-family:"Pixelify Sans",monospace;font-weight:700;color:#f7a8d8;-webkit-text-stroke:0;text-shadow:3px 3px 0 #1c1727;letter-spacing:.06em}
+.tk-title::before{display:none}
+.tk-date{border-right-color:#f08ac8}
+.tk-date b{color:#b9a6ff;font-family:"Pixelify Sans","Kufam",sans-serif}
+.tk-meta{color:#d9ccff}
+.tk-meta hr{background:#f08ac8}
+.tk-lucky strong{color:#ffd6ea;text-shadow:2px 2px 0 #1c1727}
+.tk-flight{color:#f08ac8}
+.ticket-glow{filter:drop-shadow(7px 9px 0 rgba(0,0,0,.45))}

@@ -7,7 +7,10 @@
     <meta name="description" content="{{ $t['sub'] }}">
     <meta property="og:title" content="@yield('title', $t['title'])">
     <meta property="og:description" content="{{ $t['sub'] }}">
-    <meta property="og:image" content="@yield('og_image', asset('images/logo.png'))">
+    <meta property="og:image" content="{{ route('og.ticket') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:image" content="{{ route('og.ticket') }}">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#120d26">
