@@ -732,3 +732,30 @@ body.stage-world .sky-bg{opacity:0;transition:opacity 1.4s}
 .sky-bg{display:none}
 body.stage-world .world-bg{opacity:.55}
 .world-bg{filter:blur(3px) saturate(.85);transform:scale(1.04)}
+
+/* ===================== v17 — نافذة التذكرة: Mello بالصحن فوق سماء وردية هادية ===================== */
+.tk-space{background:#0c000b;box-shadow:0 0 0 2px #e7c98f,inset 0 0 40px rgba(0,0,0,.6)}
+.tk-stars{position:absolute;inset:0;pointer-events:none;opacity:.85;animation:tkTwinkle 6s ease-in-out infinite;
+  background:
+   radial-gradient(1.5px 1.5px at 12px 18px,#ff9be3 98%,transparent),radial-gradient(1px 1px at 44px 9px,#e45cc8 98%,transparent),
+   radial-gradient(1px 1px at 30px 52px,#ff9be3 98%,transparent),radial-gradient(2px 2px at 58px 38px,#e45cc8 98%,transparent),
+   radial-gradient(1px 1px at 7px 61px,#e45cc8 98%,transparent);
+  background-size:70px 70px}
+.tk-stars::after{content:"";position:absolute;inset:0;animation:tkTwinkle 6s ease-in-out -3s infinite;
+  background:radial-gradient(1.5px 1.5px at 20px 30px,#ffd1f2 98%,transparent),radial-gradient(1px 1px at 80px 75px,#e45cc8 98%,transparent),
+   radial-gradient(1px 1px at 55px 95px,#ff9be3 98%,transparent);background-size:110px 110px}
+@keyframes tkTwinkle{50%{opacity:.35}}
+.tk-ufo{position:relative;width:min(48%,210px);image-rendering:pixelated;animation:bob 6s ease-in-out infinite}
+@media (max-width:620px){.tk-ufo{width:86%}}
+
+/* ===================== v18 — خياران عند Lelo ===================== */
+.mode-pane[hidden],.modes[hidden]{display:none!important}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.lello .mode-btn{flex-direction:column;gap:6px;min-height:150px;padding:18px 14px;cursor:pointer;color:#fde7f4;font-size:clamp(15px,2.2vw,18px)}
+.mode-btn .mode-ic{font-size:30px;line-height:1;color:#f7a8d8}
+.mode-btn small{font-family:var(--f-body);font-size:12.5px;color:#d9ccff;letter-spacing:0;line-height:1.5}
+.lello .mode-btn:hover{box-shadow:inset 0 0 0 3px #1c1727,inset 0 0 0 5px #f08ac8,inset 0 -5px 0 5px #6a2f62,0 0 14px rgba(240,138,200,.45)}
+.mode-back{justify-self:start;background:none;border:0;color:#d9ccff;font-size:13px;cursor:pointer;padding:4px 2px}
+.mode-back:hover{color:#fff}
+.builder{display:grid;gap:14px}
+@media (max-width:620px){.modes{grid-template-columns:1fr}.lello .mode-btn{min-height:120px}}
