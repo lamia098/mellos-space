@@ -894,3 +894,4 @@ body{background:linear-gradient(180deg,#0f1733 0%,#141030 45%,#0d1f2e 100%) fixe
 @font-face{font-family:"Dancing Script";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
 @font-face{font-family:"Thmanyah";src:url("../fonts/thmanyah.woff") format("woff");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
 body{font-synthesis:weight}
+[data-when][hidden]{display:none!important}

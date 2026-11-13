@@ -143,13 +143,28 @@
 
                 @foreach($questions as $key => $q)
                     <div class="q step {{ $key === array_key_first($questions) ? 'on' : '' }}" data-key="{{ $key }}">
-                        <div class="mbtn mbtn-wide mbtn-title"><img class="peek" src="{{ asset('images/cat-peek.png') }}" alt="" aria-hidden="true"><i class="cry l" aria-hidden="true"></i><i class="cry r" aria-hidden="true"></i><span>{{ $q['q'] }}</span></div>
-                        <input type="hidden" name="{{ $key }}" value="">
-                        <div class="mgrid">
-                            @foreach($q['chips'] as $chip)
-                                <button type="button" class="mbtn chip-btn" data-key="{{ $key }}" data-value="{{ $chip }}">{{ $chip }}</button>
+                        <div class="mbtn mbtn-wide mbtn-title"><img class="peek" src="{{ asset('images/cat-peek.png') }}" alt="" aria-hidden="true"><i class="cry l" aria-hidden="true"></i><i class="cry r" aria-hidden="true"></i>
+                            @foreach((array) $q['q'] as $when => $qq)
+                                <span {!! is_string($when) ? 'data-when="'.e($when).'"'.($when !== array_key_first((array) $q['q']) ? ' hidden' : '') : '' !!}>{{ $qq }}</span>
                             @endforeach
                         </div>
+                        <input type="hidden" name="{{ $key }}" value="">
+                        @if(array_is_list($q['chips']))
+                            <div class="mgrid">
+                                @foreach($q['chips'] as $chip)
+                                    <button type="button" class="mbtn chip-btn" data-key="{{ $key }}" data-value="{{ $chip }}">{{ $chip }}</button>
+                                @endforeach
+                            </div>
+                        @else
+                            {{-- الخيارات تتغيّر حسب الجواب اللي قبل --}}
+                            @foreach($q['chips'] as $when => $list)
+                                <div class="mgrid" data-when="{{ $when }}" {!! $when !== array_key_first($q['chips']) ? 'hidden' : '' !!}>
+                                    @foreach($list as $chip)
+                                        <button type="button" class="mbtn chip-btn" data-key="{{ $key }}" data-value="{{ $chip }}">{{ $chip }}</button>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        @endif
                     </div>
                 @endforeach
                 <p class="err" role="alert"></p>

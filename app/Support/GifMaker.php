@@ -10,7 +10,7 @@ namespace App\Support;
  */
 class GifMaker
 {
-    public static function fromSheet(string $sheet, int $size = 480, int $delay = 0): ?string
+    public static function fromSheet(string $sheet, int $size = 480, int $delay = 0, float $seconds = 8): ?string
     {
         if (! function_exists('imagecreatefromstring') || ! function_exists('imagegif')) {
             return null;
@@ -87,9 +87,17 @@ class GifMaker
         for ($i = $n - 2; $i >= 1; $i--) {
             $loop[] = $gifs[$i];
         }
-        $delay = $delay ?: ($n >= 6 ? 12 : 16);
+        $delay = $delay ?: 16;
 
-        return self::assemble($loop, $size, $delay);
+        // نكرر الحركة لين يصير طول الـGIF تقريباً $seconds ثواني
+        $cycle  = count($loop) * $delay;                 // بأجزاء من مئة من الثانية
+        $repeat = max(1, (int) round($seconds * 100 / $cycle));
+        $all = [];
+        for ($r = 0; $r < $repeat; $r++) {
+            array_push($all, ...$loop);
+        }
+
+        return self::assemble($all, $size, $delay);
     }
 
     /** نسخة رمادية صغيرة من اللقطة (مع هامش للبحث) */

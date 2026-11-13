@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Tajawal:wght@400;500;700&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=22">
+    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=24">
 </head>
 <body class="{{ $stage ?? 'stage-store' }}">
     {{-- عالم ميلو (يظهر بعد طباعة التذكرة) --}}
@@ -54,6 +54,6 @@
         </span>
     </footer>
 
-    <script src="{{ asset('js/ticket.js') }}?v=3" defer></script>
+    <script src="{{ asset('js/ticket.js') }}?v=5" defer></script>
 </body>
 </html>

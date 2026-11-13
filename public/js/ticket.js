@@ -67,7 +67,7 @@
       dots.forEach((d, k) => d.classList.toggle('on', k <= cur));
       if (window.PXTEXT) setTimeout(() => PXTEXT.run(form), 30);
     }
-    form.reset = () => { busy = false; form.querySelectorAll('.chip-btn.on').forEach(x => x.classList.remove('on')); go(0); };
+    form.reset = () => { busy = false; form.querySelectorAll('.chip-btn.on').forEach(x => x.classList.remove('on')); const first = form.querySelector('[data-when]')?.dataset.when; form.querySelectorAll('[data-when]').forEach(g => { g.hidden = g.dataset.when !== first; }); go(0); };
     form.querySelector('.mode-back')?.addEventListener('click', () => form.reset());
     go(0);
 
@@ -96,6 +96,11 @@
       form.querySelector(`input[name="${b.dataset.key}"]`).value = b.dataset.value;
       b.parentElement.querySelectorAll('.chip-btn').forEach(x => x.classList.toggle('on', x === b));
       err.textContent = '';
+      // خيارات السؤال الجاي تعتمد على هذا الجواب (مثل: كورة → ملعب/فضاء، سباق → شارع/قمر)
+      form.querySelectorAll('[data-when]').forEach(g => {
+        const match = g.dataset.when === b.dataset.value;
+        if (match || [...form.querySelectorAll('[data-when]')].some(x => x.dataset.when === b.dataset.value)) g.hidden = !match;
+      });
       if (cur < steps.length - 1) setTimeout(() => go(cur + 1), 380);
       else setTimeout(send, 450);
     }));

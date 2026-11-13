@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class TicketController extends Controller
 {
-    private const FIELDS = ['action', 'world', 'colors', 'style', 'extra', 'ball', 'race'];
+    private const FIELDS = ['action', 'world', 'colors', 'style', 'extra', 'game', 'place'];
 
     /** الصفحة الرئيسية: الاسم + أسئلة البرومبت */
     public function index(Request $request)
@@ -59,8 +59,8 @@ class TicketController extends Controller
                     Log::info('Wide sheet failed, retrying square', ['error' => $e->getMessage()]);
                     config(['ticket.ai.size' => '1024x1024']);
                     $sheet = $this->callOpenAI(str_replace(
-                        ['a grid of 3 columns x 2 rows = SIX keyframes', 'The six cells', '6-frame', 'Top row (3 frames)', 'Bottom row (3 frames)', 'all six frames', 'in all three'],
-                        ['a 2x2 grid of FOUR keyframes', 'The four cells', '4-frame', 'Top row (2 frames)', 'Bottom row (2 frames)', 'all four frames', 'in both'],
+                        ['a grid of 3 columns x 2 rows = SIX keyframes', 'The six cells', '6-frame'],
+                        ['a 2x2 grid of FOUR keyframes', 'The four cells', '4-frame'],
                         $this->apiPrompt($answers, $crew)), $crew);
                 }
             } catch (\Throwable $e) {
@@ -206,7 +206,7 @@ class TicketController extends Controller
         $ar = $lang === 'ar';
         $who = $crew === 'loki' ? 'Loki' : 'Lelo';
         $parts = [$ar ? "GIF متحرك فيه Mello و $who" : "An animated GIF of Mello and $who"];
-        foreach (['action', 'world', 'ball', 'race', 'colors', 'style', 'extra'] as $k) {
+        foreach (['action', 'world', 'game', 'place', 'colors', 'style', 'extra'] as $k) {
             if (($a[$k] ?? '') !== '') {
                 $parts[] = $a[$k];
             }
@@ -231,11 +231,20 @@ class TicketController extends Controller
         ];
 
         if ($crew === 'loki') {
-            $ball = $a['ball'] !== '' ? $a['ball'] : 'football in a stadium';
-            $race = $a['race'] !== '' ? $a['race'] : 'car race on a street';
-            $lines[] = 'Top row (3 frames): Loki and Mello playing ' . $ball . ' — Loki kicks the ball to Mello, the ball travels, Mello catches it (same background in all three).';
-            $lines[] = 'Bottom row (3 frames): Loki and Mello in a fun ' . $race . ', each driving a small cool race car side by side, wheels and speed lines moving a little each frame (same background in all three).';
-            $lines[] = 'Keep the characters the same size and style in all six frames. Sporty, energetic colors with blues and turquoise.';
+            $race  = preg_match('/سباق|يتسابق|سيار|rac|car/iu', $a['game']) === 1;
+            $place = $a['place'] !== '' ? $a['place'] : ($race ? 'on the street' : 'in the stadium');
+            $map   = ['في الملعب' => 'in a football stadium', 'في الفضاء' => 'in outer space among planets and stars', 'في الشارع' => 'on a city street at night with lights', 'على القمر' => 'on the surface of the moon with Earth in the sky',
+                      'In the stadium' => 'in a football stadium', 'In space' => 'in outer space among planets and stars', 'On the street' => 'on a city street at night with lights', 'On the moon' => 'on the surface of the moon with Earth in the sky'];
+            $place = $map[$place] ?? $place;
+            $lines[] = 'Keep the camera, background and lighting IDENTICAL in all frames; only the characters and the ' . ($race ? 'cars' : 'ball') . ' move a little each frame.';
+            if ($race) {
+                $lines[] = 'The ONLY action: Loki and Mello in a fun car race ' . $place . ', each driving a small cool race car side by side; wheels spin, speed lines and a little dust move each frame.';
+                $lines[] = 'There is NO ball and NO football anywhere in the image. Only the two race cars.';
+            } else {
+                $lines[] = 'The ONLY action: Loki and Mello playing football ' . $place . ' — Loki kicks the ball to Mello, the ball flies, Mello jumps to catch it.';
+                $lines[] = 'There are NO cars or vehicles anywhere in the image. Only one football.';
+            }
+            $lines[] = 'Keep the characters the same size and style in all frames. Sporty, energetic colors with blues and turquoise.';
             $lines[] = 'Art style: cute pixel art, clean outlines';
         } else {
             $lines[] = 'Keep EVERYTHING identical between frames — same characters, same size, same position, same camera, same background and lighting.';
