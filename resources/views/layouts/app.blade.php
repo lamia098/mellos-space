@@ -30,7 +30,7 @@
             <img src="{{ asset('images/cat-planet.png') }}" class="flyer f4" alt="">
         </div>
     </div>
-    <div class="night" aria-hidden="true"></div>
+    <div class="night" aria-hidden="true"><video class="sky-bg" src="{{ asset('media/stars.mp4') }}" autoplay muted loop playsinline></video></div>
 
     <header class="top">
         <span class="top-brand pixel">Mello's Space</span>

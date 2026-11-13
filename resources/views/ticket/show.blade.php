@@ -5,7 +5,7 @@
 @section('content')
 <section class="ticket-page">
     @if(! $art)
-        <video class="world-bg" src="{{ asset('media/lelo-bg.mp4') }}" autoplay muted loop playsinline aria-hidden="true"></video>
+        <video class="world-bg" src="{{ asset('media/aurora.mp4') }}" autoplay muted loop playsinline aria-hidden="true"></video>
     @endif
 
     {{-- واجهة المحل (تختفي بعد الطباعة ويتغير العالم) --}}
