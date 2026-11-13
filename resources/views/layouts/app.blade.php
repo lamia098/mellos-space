@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Tajawal:wght@400;500;700&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=26">
+    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=27">
 </head>
 <body class="{{ $stage ?? 'stage-store' }}">
     {{-- عالم ميلو (يظهر بعد طباعة التذكرة) --}}
@@ -53,9 +53,19 @@
             <a href="https://github.com/lamia098" target="_blank" rel="noopener">GitHub · lamia098</a>
             <a href="https://x.com/UUAAEU" target="_blank" rel="noopener">𝕏 · @UUAAEU</a>
         </span>
-        @if(! empty($visitors))
-            <span class="visitors" dir="ltr"><b>{{ number_format($visitors) }}</b> visitors</span>
-        @endif
+        <span class="visitors" dir="ltr" id="visitors" hidden><b>0</b> visitors</span>
+        <script>
+        /* عدّاد الزيارات: كل دخول للموقع يزيد واحد (مرة وحدة لكل زيارة، مو مع كل تحديث للصفحة) */
+        (function () {
+          var el = document.getElementById('visitors'); if (!el || !window.fetch) return;
+          var base = 'https://abacus.jasoncameron.dev/', key = 'mellos-space-lamia/visits', seen = false;
+          try { seen = sessionStorage.getItem('mello_visit') === '1'; sessionStorage.setItem('mello_visit', '1'); } catch (e) {}
+          fetch(base + (seen ? 'get/' : 'hit/') + key).then(function (r) { return r.json(); }).then(function (d) {
+            if (typeof d.value !== 'number') return;
+            el.querySelector('b').textContent = d.value.toLocaleString('en-US'); el.hidden = false;
+          }).catch(function () {});
+        })();
+        </script>
     </footer>
 
     <script src="{{ asset('js/ticket.js') }}?v=6" defer></script>

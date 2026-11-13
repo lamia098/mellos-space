@@ -897,3 +897,4 @@ body{font-synthesis:weight}
 [data-when][hidden]{display:none!important}
 .visitors{display:inline-flex;align-items:baseline;gap:6px;margin-top:6px;font-family:"Pixelify Sans",monospace;font-size:14px;letter-spacing:.04em;color:#d98cf0;border:0;background:none;padding:0}
 .visitors b{color:#e6a3f5;font-size:15px}
+.visitors[hidden]{display:none}
