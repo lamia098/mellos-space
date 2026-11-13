@@ -174,7 +174,7 @@ class TicketController extends Controller
 
         return $this->renderTicket($request, $name, [
             'art' => null, 'artType' => null, 'prompt' => null, 'note' => false,
-            'shareUrl' => route('ticket.show', ['name' => $name, 'v' => 5]),
+            'shareUrl' => route('ticket.show', ['name' => $name, 'v' => 6]),
         ]);
     }
 

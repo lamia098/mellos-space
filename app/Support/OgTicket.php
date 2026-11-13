@@ -13,16 +13,13 @@ class OgTicket
         $im = imagecreatetruecolor($W, $H);
         imagealphablending($im, true);
         $c = fn ($hex) => imagecolorallocate($im, hexdec(substr($hex, 1, 2)), hexdec(substr($hex, 3, 2)), hexdec(substr($hex, 5, 2)));
-        $bg = '#0f1733';
 
-        // خلفية الموقع (أزرق ليلي) + نجوم
-        self::gradient($im, 0, 0, $W, $H, [[15, 23, 51], [20, 16, 48], [13, 31, 46]], true);
-        mt_srand(7);
-        for ($i = 0; $i < 70; $i++) {
-            $s = mt_rand(0, 3) ? 2 : 4;
-            $x = mt_rand(0, $W); $y = mt_rand(0, $H);
-            imagefilledrectangle($im, $x, $y, $x + $s, $y + $s, $c(['#6d7fb8', '#3fe0d0', '#f08ac8'][mt_rand(0, 2)]));
-        }
+        // بدون خلفية: شفاف
+        imagesavealpha($im, true);
+        imagealphablending($im, false);
+        $clear = imagecolorallocatealpha($im, 0, 0, 0, 127);
+        imagefilledrectangle($im, 0, 0, $W, $H, $clear);
+        imagealphablending($im, true);
 
         // جسم التذكرة (أزرق مثل الموقع) + لمعة تركوازية
         [$x0, $y0, $x1, $y1] = [40, 100, 1160, 530];
@@ -32,10 +29,12 @@ class OgTicket
             imageline($im, $x0, $y0 + $i, $x0 + $i, $y0, imagecolorallocatealpha($im, 63, 224, 208, $a));
         }
         // الحواف المقصوصة (نص دوائر)
+        imagealphablending($im, false);
         for ($y = $y0 + 17; $y < $y1; $y += 34) {
-            imagefilledellipse($im, $x0, $y, 26, 26, $c($bg));
-            imagefilledellipse($im, $x1, $y, 26, 26, $c($bg));
+            imagefilledellipse($im, $x0, $y, 26, 26, $clear);
+            imagefilledellipse($im, $x1, $y, 26, 26, $clear);
         }
+        imagealphablending($im, true);
 
         // نافذة الفضاء (إطار ذهبي) + Mello
         [$wx0, $wy0, $wx1, $wy1] = [$x0 + 48, $y0 + 32, 806, $y1 - 32];
@@ -89,10 +88,20 @@ class OgTicket
         // نجمة ذهبية (بدون اسم)
         self::star($im, $cx, (int) (($split + $sy1) / 2) + 6, 52, $c);
 
-        ob_start();
-        imagepng($im, null, 9);
-        $png = ob_get_clean();
+        // نقص التذكرة بس ونكبّرها لعرض الصورة كامل (الباقي شفاف)
+        $tw = $x1 - $x0 + 1; $th = $y1 - $y0 + 1;
+        $out = imagecreatetruecolor($W, $H);
+        imagesavealpha($out, true);
+        imagealphablending($out, false);
+        imagefilledrectangle($out, 0, 0, $W, $H, imagecolorallocatealpha($out, 0, 0, 0, 127));
+        $nh = (int) round($th * $W / $tw);
+        imagecopyresampled($out, $im, 0, (int) (($H - $nh) / 2), $x0, $y0, $W, $nh, $tw, $th);
         imagedestroy($im);
+
+        ob_start();
+        imagepng($out, null, 9);
+        $png = ob_get_clean();
+        imagedestroy($out);
 
         return $png;
     }
