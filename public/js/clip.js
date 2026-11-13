@@ -96,6 +96,20 @@
   }
   window.MelloGif = { encodeGif };
 
+  /* ---------- خياران: رفع مقطع أو GIF لـ Lelo و Mello ---------- */
+  const modes = document.getElementById('modes');
+  if (modes) {
+    const panes = [...document.querySelectorAll('.mode-pane')];
+    const show = m => {
+      modes.hidden = !!m;
+      panes.forEach(p => { p.hidden = p.dataset.pane !== m; });
+      const target = m ? panes.find(p => p.dataset.pane === m) : modes;
+      if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    };
+    modes.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => show(b.dataset.mode)));
+    document.querySelectorAll('.mode-back').forEach(b => b.addEventListener('click', () => show(null)));
+  }
+
   /* ---------- الواجهة ---------- */
   const box = document.getElementById('clipMaker');
   if (!box) return;
