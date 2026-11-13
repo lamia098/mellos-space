@@ -240,8 +240,11 @@ class TicketController extends Controller
             $place = $map[$place] ?? $place;
             $lines[] = 'Keep the camera, background and lighting IDENTICAL in all frames; only the characters and the ' . ($race ? 'cars' : 'ball') . ' move a little each frame.';
             if ($race) {
-                $lines[] = 'The ONLY action: Loki and Mello in a fun car race ' . $place . ', each driving a small cool race car side by side; wheels spin, speed lines and a little dust move each frame.';
-                $lines[] = 'There is NO ball and NO football anywhere in the image. Only the two race cars.';
+                $lines[] = 'The ONLY action: a fun car race ' . $place . '. Loki and Mello race side by side, both seen from the side, driving to the right.';
+                $lines[] = 'Loki drives his own sleek sports race car: low, shiny, metallic turquoise-blue body with white racing stripes and the number 1, open cockpit, big black tires with silver rims, a small rear spoiler.';
+                $lines[] = 'Mello (the cat) drives her OWN separate race car — Mello sits in the driver seat holding the steering wheel, NOT on a flying saucer (no saucer in this scene). Her car is a cute rounded pastel-pink and purple race car with the number 2, open cockpit, big black tires with silver rims.';
+                $lines[] = 'Both cars are clean, detailed, well-shaped and the same size; both drivers are clearly visible in their cockpits. Wheels spin, exhaust puffs and speed lines move a little each frame.';
+                $lines[] = 'There is NO ball and NO football anywhere in the image. Only these two race cars.';
             } else {
                 $lines[] = 'The ONLY action: Loki and Mello playing football ' . $place . ' — Loki kicks the ball to Mello, the ball flies, Mello jumps to catch it.';
                 $lines[] = 'There are NO cars or vehicles anywhere in the image. Only one football.';
