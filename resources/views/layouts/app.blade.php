@@ -7,17 +7,17 @@
     <meta name="description" content="{{ $t['sub'] }}">
     <meta property="og:title" content="@yield('title', $t['title'])">
     <meta property="og:description" content="{{ $t['sub'] }}">
-    <meta property="og:image" content="{{ route('og.ticket') }}">
+    <meta property="og:image" content="@yield('og_image', route('og.ticket'))">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta name="twitter:image" content="{{ route('og.ticket') }}">
+    <meta name="twitter:image" content="@yield('og_image', route('og.ticket'))">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#120d26">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;600;700;800;900&family=Dancing+Script:wght@700&family=Tajawal:wght@400;500;700&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('css/mello.css') }}?v=18">
 </head>
 <body class="{{ $stage ?? 'stage-store' }}">
     {{-- عالم ميلو (يظهر بعد طباعة التذكرة) --}}
